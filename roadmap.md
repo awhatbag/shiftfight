@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Speed up Neil's attacks in phase 2 and faster still in phase 3 (interval, travel speed, shot cadence, drop time, reliable overlaps) and stop finished floor art blocking the next pattern; 55 tests passed, live 24s windows showed 5 → 8 → 11 attacks per phase without page errors.
+
 - [x] Refine Neil attack origins, remove gameplay names/requested warnings, shorten target tracking by phase, retain REJECTED for two seconds, add ground linger/fade/shake/haptics and enlarge rosters/beds with mid-smoke emergence; 42 tests passed, all six live attacks, ground print expiry, haptic calls, trolley restocking and 320/448 portrait layouts verified without page errors.
 
 - [x] Stage 3: crop supplied Neil attack artwork, implement six warned/fair attack patterns and collision-only nurse damage/invulnerability, preserve Stage 2 and freeze combat at zero HP without progression rewards.

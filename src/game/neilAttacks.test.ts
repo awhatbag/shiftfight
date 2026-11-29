@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOSS_BATTLE_CONFIG as C, NEIL_ARENA_LAYOUT as L } from "../config/bossBattleConfig";
 import { phaseFor } from "./bosses";
-import { attackDamage, canStartNeilAttack, chooseNeilAttack, createNeilAttack, floorImpactTime, groundOpacity, laneCenters, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, threatHitsNurse, threatPosition, type NeilAttackKind } from "./neilAttacks";
+import { attackDamage, canStartNeilAttack, chooseNeilAttack, createNeilAttack, floorImpactTime, groundOpacity, laneCenters, liveAttacks, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, threatHitsNurse, threatPosition, type NeilAttackKind } from "./neilAttacks";
 
 describe("Stage 3 approved combat rules",()=>{
   it.each([["pen",1],["clockIn",5],["clockOut",5],["roster",5],["rejected",5],["bed",10]] as const)("%s damage is %i HP",(kind,damage)=>expect(attackDamage(kind)).toBe(damage));
@@ -15,7 +15,29 @@ describe("Stage 3 approved combat rules",()=>{
     expect(C.bossMaxHp).toBe(100);expect(phaseFor(61)).toBe(1);expect(phaseFor(60)).toBe(2);
     expect(phaseFor(26)).toBe(2);expect(phaseFor(25)).toBe(3);expect(C.damage.nurseProjectile).toBe(1);
   });
-  it("initial phase intervals are 3000/2500/2000ms",()=>expect([1,2,3].map(p=>C.attackPhases[p as 1|2|3].intervalMs)).toEqual([3000,2500,2000]));
+  it("phase intervals speed up 3000/2100/1500ms",()=>expect([1,2,3].map(p=>C.attackPhases[p as 1|2|3].intervalMs)).toEqual([3000,2100,1500]));
+  it("attacks get faster in phase 2 and faster still in phase 3",()=>{
+    const phases=[1,2,3] as const;
+    const speed=phases.map(p=>Math.hypot(createNeilAttack(0,"roster",p,0,0.5,0.5).threats[0]!.vx,createNeilAttack(0,"roster",p,0,0.5,0.5).threats[0]!.vy));
+    expect(speed[1]).toBeGreaterThan(speed[0]!);expect(speed[2]).toBeGreaterThan(speed[1]!);
+    const spread=phases.map(p=>{const a=createNeilAttack(0,"pen",p,0,0.5,0.5);return a.threats[1]!.launchAt-a.threats[0]!.launchAt;});
+    expect(spread[1]).toBeLessThan(spread[0]!);expect(spread[2]).toBeLessThan(spread[1]!);
+    const drop=phases.map(p=>{const a=createNeilAttack(0,"clockOut",p,0,0.5,0.5);return a.impactAt-a.warningEnd;});
+    expect(drop[1]).toBeLessThan(drop[0]!);expect(drop[2]).toBeLessThan(drop[1]!);
+    const waves=phases.map(p=>{const a=createNeilAttack(0,"bed",p,0,0.5,0.5);const at=a.threats.map(t=>t.launchAt);return Math.max(...at)-Math.min(...at);});
+    expect(waves[1]).toBeLessThan(waves[0]!);expect(waves[2]).toBeLessThan(waves[1]!);
+  });
+  it("faster phases keep every warning fair and dodgeable",()=>{
+    for(const kind of Object.keys(NEIL_ATTACK_NAMES) as NeilAttackKind[]) for(const phase of [1,2,3] as const) {
+      const a=createNeilAttack(0,kind,phase,0,0.5,0.5);
+      const warning=a.warningEnd-a.startsAt;
+      const targeted=kind==="clockOut"||kind==="rejected";
+      expect(warning,`${kind} phase ${phase} warning`).toBeGreaterThanOrEqual(600);
+      expect(warning,`${kind} phase ${phase} warning`).toBeLessThanOrEqual(targeted?2300:1500);
+      const safe=targeted?L.nurseMinX:a.safeX;
+      expect(Math.abs(safe-0.5)/C.nurseSpeed*1000).toBeLessThan(a.impactAt-a.trackUntil);
+    }
+  });
   it("random selection cannot choose Staffing Ratios before phase 3",()=>{
     for(let i=0;i<100;i++) {expect(chooseNeilAttack(1,()=>i/100)).not.toBe("bed");expect(chooseNeilAttack(2,()=>i/100)).not.toBe("bed");}
     expect(chooseNeilAttack(3,()=>0.99)).toBe("bed");
@@ -96,6 +118,18 @@ describe("Stage 3 approved combat rules",()=>{
         for(const t of a.threats) for(let now=t.launchAt;now<a.endAt;now+=32)
           expect(threatHitsNurse(a,t,now-32,now,a.safeX),`${kind} phase ${phase} nurse ${nurseX} boss ${bossX}`).toBe(false);
       }
+  });
+  it("finished floor art stops blocking the next pattern while live threats still block",()=>{
+    const clock=createNeilAttack(0,"clockIn",1,0,0.5,0.5);
+    const last=Math.max(...clock.threats.map(t=>floorImpactTime(clock,t)));
+    expect(liveAttacks([clock],last-1).length).toBe(1);
+    expect(liveAttacks([clock],last+1)).toEqual([]);
+    const pen=createNeilAttack(1,"pen",1,0,0.5,0.5);
+    expect(liveAttacks([pen],pen.endAt-1).length).toBe(1);
+    expect(liveAttacks([pen],pen.endAt)).toEqual([]);
+    const stamp=createNeilAttack(2,"rejected",1,0,0.5,0.5);
+    expect(liveAttacks([stamp],stamp.impactAt+C.bossAttacks.rejected.impactMs+1)).toEqual([]);
+    expect(stamp.endAt).toBeGreaterThan(stamp.blockUntil);
   });
   it("overlapping lane attacks preserve a single shared safe corridor",()=>{
     const first=createNeilAttack(1,"roster",3,0,0.5,0.5,undefined,()=>0);

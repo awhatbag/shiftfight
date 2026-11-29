@@ -13,7 +13,7 @@ export type Threat = {
 export type NeilAttack = {
   id: number; kind: NeilAttackKind; phase: BossPhase; createdAt: number;
   startsAt: number; warningEnd: number; trackUntil: number; impactAt: number;
-  endAt: number; targetX: number; safeX: number; threats: Threat[];
+  endAt: number; blockUntil: number; targetX: number; safeX: number; threats: Threat[];
 };
 export type NurseDamageState = { hp: number; invulnerableUntil: number };
 export function takeNurseDamage(state: NurseDamageState, damage: number, now: number): NurseDamageState {
@@ -53,6 +53,7 @@ export function laneCenters(safeX: number, width: number, columns = C.bossAttack
 export function createNeilAttack(id: number, kind: NeilAttackKind, phase: BossPhase, now: number,
   nurseX: number, bossX: number, sharedSafeX?: number, random = Math.random): NeilAttack {
   const cfg = C.bossAttacks[kind];
+  const phaseCfg = C.attackPhases[phase];
   // Non-pen patterns begin their warnings when Neil actually reaches the hands-up frame.
   const startsAt = now + (kind === "pen" ? 0 : 5*C.bossRaiseStepMs);
   const timing = C.targetTiming[phase];
@@ -63,18 +64,18 @@ export function createNeilAttack(id: number, kind: NeilAttackKind, phase: BossPh
   const safeX = sharedSafeX ?? Math.max(L.nurseMinX, Math.min(L.nurseMaxX,
     proposed < L.nurseMinX || proposed > L.nurseMaxX ? nurseX-shift : proposed));
   const a: NeilAttack = { id, kind, phase, createdAt: now, startsAt, warningEnd,
-    trackUntil: startsAt, impactAt: warningEnd, endAt: warningEnd,
+    trackUntil: startsAt, impactAt: warningEnd, endAt: warningEnd, blockUntil: warningEnd,
     targetX: nurseX, safeX, threats: [] };
   if (isTargetAttack(kind)) {
     const target = kind === "clockOut" ? C.bossAttacks.clockOut : C.bossAttacks.rejected;
     a.trackUntil = startsAt + timing.trackMs;
-    a.impactAt = warningEnd + target.fallMs;
+    a.impactAt = warningEnd + target.fallMs * phaseCfg.fallScale;
     a.endAt = a.impactAt + (kind === "rejected" ? C.rejectedPrintHoldMs : C.attackGroundHoldMs) + C.attackGroundFadeMs;
     a.threats = [{x:nurseX,y:C.attackCeilingY,vx:0,vy:0,launchAt:warningEnd,width:target.width,height:target.height,consumed:false}];
     return a;
   }
   if (!("speed" in cfg)) return a;
-  const speed = cfg.speed * C.attackPhases[phase].speedMultiplier;
+  const speed = cfg.speed * phaseCfg.speedMultiplier;
   const lanes = laneCenters(safeX, cfg.width);
   const add = (x:number, launchAt:number, diagonal=false) => {
     const originX = diagonal ? bossX : x;
@@ -89,16 +90,26 @@ export function createNeilAttack(id: number, kind: NeilAttackKind, phase: BossPh
   if (kind === "pen") {
     for(let i=0;i<C.attackPhases[phase].penCount;i++) {
       const x = lanes[i%lanes.length]; if(x === undefined) continue;
-      add(x,warningEnd+i*C.bossAttacks.pen.staggerMs,true);
+      add(x,warningEnd+i*C.bossAttacks.pen.staggerMs*phaseCfg.cadenceScale,true);
     }
   } else if (kind === "clockIn") {
     for(let wave=0;wave<C.bossAttacks.clockIn.waves;wave++) lanes.forEach((x,i) => {
-      if(i%2===wave%2) add(x,warningEnd+wave*C.bossAttacks.clockIn.waveGapMs);
+      if(i%2===wave%2) add(x,warningEnd+wave*C.bossAttacks.clockIn.waveGapMs*phaseCfg.cadenceScale);
     });
   } else if (kind === "bed") {
-    for(let wave=0;wave<C.bossAttacks.bed.waves;wave++) lanes.forEach(x => add(x,warningEnd-C.bossAttacks.bed.smokeMs/2+wave*C.bossAttacks.bed.waveGapMs));
+    for(let wave=0;wave<C.bossAttacks.bed.waves;wave++) lanes.forEach(x => add(x,warningEnd-C.bossAttacks.bed.smokeMs/2+wave*C.bossAttacks.bed.waveGapMs*phaseCfg.cadenceScale));
   } else lanes.forEach(x=>add(x,warningEnd,true));
+  /* Lingering floor art must not hold up the next pattern: an attack only blocks new
+     patterns while it can still hurt the nurse. */
+  const floors = a.threats.map(t => floorImpactTime(a, t)).filter(Number.isFinite);
+  a.blockUntil = isTargetAttack(kind)
+    ? a.impactAt + (kind === "clockOut" ? C.bossAttacks.clockOut.impactMs : C.bossAttacks.rejected.impactMs)
+    : floors.length ? Math.max(a.impactAt, ...floors) : a.endAt;
   return a;
+}
+/** Attacks that can still hurt the nurse; finished floor art is excluded. */
+export function liveAttacks(attacks: NeilAttack[], now: number): NeilAttack[] {
+  return attacks.filter(a => now < a.blockUntil);
 }
 export function threatPosition(a: NeilAttack, threat: Threat, now: number) {
   if(isTargetAttack(a.kind)) {

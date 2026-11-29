@@ -91,11 +91,17 @@ export const BOSS_BATTLE_CONFIG = {
   phaseTransitionMs: 500,
   /** Random weighted selection; beds are exclusive to Phase 3. Overlap shares one safe corridor. */
   attackPhases: {
-    1: { intervalMs: 3000, speedMultiplier: 1, penCount: 3, overlapChance: 0, maxPatterns: 1,
+    /**
+     * Escalation per phase: intervalMs is the gap between attack launches, speedMultiplier
+     * scales projectile travel, cadenceScale compresses the shots inside one attack (pen
+     * stagger, clock-in / bed wave gaps) and fallScale shortens the clock / stamp drop.
+     * Phase 2 is noticeably faster than Normal; Phase 3 faster still.
+     */
+    1: { intervalMs: 3000, speedMultiplier: 1, cadenceScale: 1, fallScale: 1, penCount: 3, overlapChance: 0, maxPatterns: 1,
       weights: { pen: 30, clockIn: 20, clockOut: 20, roster: 15, rejected: 15, bed: 0 } },
-    2: { intervalMs: 2500, speedMultiplier: 1.18, penCount: 5, overlapChance: 0.25, maxPatterns: 2,
+    2: { intervalMs: 2100, speedMultiplier: 1.35, cadenceScale: 0.72, fallScale: 0.78, penCount: 5, overlapChance: 0.6, maxPatterns: 2,
       weights: { pen: 30, clockIn: 20, clockOut: 20, roster: 15, rejected: 15, bed: 0 } },
-    3: { intervalMs: 2000, speedMultiplier: 1.35, penCount: 7, overlapChance: 0.45, maxPatterns: 2,
+    3: { intervalMs: 1500, speedMultiplier: 1.7, cadenceScale: 0.5, fallScale: 0.6, penCount: 7, overlapChance: 0.85, maxPatterns: 2,
       weights: { pen: 25, clockIn: 15, clockOut: 15, roster: 15, rejected: 10, bed: 20 } },
   },
   /** Safe gap exceeds the nurse body; all concurrent lane patterns use the SAME gap. */

@@ -28,7 +28,7 @@ import gooseArt from "@/assets/boss/goose_special_icon.png.asset.json";
 import pillowArt from "@/assets/pillow1.png.asset.json";
 import { buzz } from "@/lib/sfx";
 import { NeilAttackSprites } from "./NeilAttackSprites";
-import { canStartNeilAttack, chooseNeilAttack, createNeilAttack, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, type NeilAttack, type NeilAttackKind } from "@/game/neilAttacks";
+import { canStartNeilAttack, chooseNeilAttack, createNeilAttack, liveAttacks, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, type NeilAttack, type NeilAttackKind } from "@/game/neilAttacks";
 import { activateSpecial, cooldownRemaining } from "@/game/specialCooldowns";
 import {
   createAimedProjectile,
@@ -328,8 +328,9 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
         }
         const heldRaise = s.poseAnim === "raise" && t < s.poseUntil && getBossRaiseFrame(t-s.poseStart).enraged;
         if (s.autoAttacks && t >= s.nextAttackAt && (t >= s.poseUntil || heldRaise) && t >= s.laughUntil) {
-          const kind = chooseNeilAttack(currentPhase, Math.random, s.attacks.length > 0, heldRaise);
-          if (canStartNeilAttack(s.attacks, kind, currentPhase)) startAttack(kind);
+          const live = liveAttacks(s.attacks, t);
+          const kind = chooseNeilAttack(currentPhase, Math.random, live.length > 0, heldRaise);
+          if (canStartNeilAttack(live, kind, currentPhase)) startAttack(kind);
           s.nextAttackAt = t + CFG.attackPhases[currentPhase].intervalMs;
         }
         /* nurse follows the drag target along her lane */
