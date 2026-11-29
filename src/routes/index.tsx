@@ -1,5 +1,7 @@
 import { MusicVolumeSlider } from "@/components/game/MusicVolumeSlider";
 import { TitleAmbience } from "@/components/game/TitleAmbience";
+import { ArtworkLoadingGate } from "@/components/game/ArtworkLoadingGate";
+import { commonArtwork, bossArtwork } from "@/lib/gameArtwork";
 import { advanceSchedule, newSchedule, normalizeSchedule, pickCatastrophe, type CatastropheSchedule } from "@/game/catastrophes";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -85,8 +87,12 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Game,
+  component: LoadedGame,
 });
+
+function LoadedGame() {
+  return <ArtworkLoadingGate artwork={commonArtwork}><Game /></ArtworkLoadingGate>;
+}
 
 const SAVE_KEY = "shift-fight-save";
 const TUT_KEY = "shift-fight-tutorial-done";
@@ -833,6 +839,7 @@ function Game() {
         )}
         {phase === "boss" && bossRun && bossById(bossRun.id) && (
           <GameErrorBoundary key={`boss-${bossRun.id}`} screen="ward" onReturn={() => setPhase("intro")}>
+            <ArtworkLoadingGate artwork={bossArtwork}>
             <BossBattleScreen
               boss={bossById(bossRun.id)!}
               character={character}
@@ -844,6 +851,7 @@ function Game() {
                 autoSaveData({ ...currentSaveData(), bossProgress: next });
               }}
             />
+            </ArtworkLoadingGate>
           </GameErrorBoundary>
         )}
         {phase === "shift" && (

@@ -1,0 +1,2 @@
+Artwork loading uses bounded, deduplicated fetch/decode queues and mount gates before gameplay; this prevents timers running behind the loading screen without pinning every mobile texture in memory.
+Artwork manifests derive from supplied image pointers and bundled images, split into common and boss bundles; this covers future images without making early shifts download boss artwork.

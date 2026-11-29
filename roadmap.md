@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add game-wide fetched/decoded artwork loading with real progress, four concurrent downloads, retry and boss-specific loading before combat mounts; 41 tests passed, delayed-download boss entry, failed-download retry, normal ward entry and 320/390/1280 layouts verified without page errors. Custom loading artwork awaits the user's later design.
+
 - [x] Speed up Neil's attacks in phase 2 and faster still in phase 3 (interval, travel speed, shot cadence, drop time, reliable overlaps) and stop finished floor art blocking the next pattern; 55 tests passed, live 24s windows showed 5 → 8 → 11 attacks per phase without page errors.
 
 - [x] Refine Neil attack origins, remove gameplay names/requested warnings, shorten target tracking by phase, retain REJECTED for two seconds, add ground linger/fade/shake/haptics and enlarge rosters/beds with mid-smoke emergence; 42 tests passed, all six live attacks, ground print expiry, haptic calls, trolley restocking and 320/448 portrait layouts verified without page errors.
