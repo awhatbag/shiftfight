@@ -102,11 +102,26 @@ export const BOSS_BATTLE_CONFIG = {
   attackSafeGapWidth: 0.25,
   /** A new safe corridor shifts left/right by this distance, still reachable within the warning. */
   attackGapShift: 0.18,
-  /** Spawn attacks this far below Neil's feet. */
-  attackSpawnOffsetY: 0.06,
+  /** Hand-level attack origin relative to Neil's feet. */
+  attackSpawnOffsetY: -0.065,
   /** Bounds and pool limits prevent lingering attack sprites from accumulating. */
   attackMaxPatterns: 2,
   attackExitMargin: 0.15,
+  /** Falling attacks enter from above the ceiling, never from mid-arena. */
+  attackCeilingY: -0.15,
+  /** Ground artwork holds then flashes/fades; REJECTED print holds for two seconds. */
+  attackGroundHoldMs: 600,
+  attackGroundFadeMs: 400,
+  rejectedPrintHoldMs: 2000,
+  attackFloorShakeMs: 250,
+  attackFloorShakePx: 2,
+  attackHaptics: { nurseHitMs: 80, raisedArmsMs: 35, floorImpactMs: 50 },
+  /** Target shadows track longer in Normal, then shorten with each phase. */
+  targetTiming: {
+    1: { trackMs: 1200, clockWarningMs: 2000, stampWarningMs: 2300 },
+    2: { trackMs: 800, clockWarningMs: 1600, stampWarningMs: 1900 },
+    3: { trackMs: 400, clockWarningMs: 1200, stampWarningMs: 1500 },
+  },
   bossAttacks: {
     /** Speeds in arena widths/second; hitboxes and sizes in arena fractions. */
     pen: { warningMs: 600, speed: 0.8, staggerMs: 130, spinDegPerSec: 720,
@@ -114,14 +129,14 @@ export const BOSS_BATTLE_CONFIG = {
     clockIn: { warningMs: 1000, speed: 0.85, waves: 2, waveGapMs: 500,
       width: 0.105, height: 0.085, visualWidth: 0.15 },
     /** The marker follows for trackMs, then freezes; warningMs is the full telegraph duration. */
-    clockOut: { warningMs: 1200, trackMs: 400, fallMs: 450, impactMs: 220,
+    clockOut: { fallMs: 450, impactMs: 220,
       width: 0.19, height: 0.11, visualWidth: 0.23 },
     roster: { warningMs: 1200, speed: 0.65, columns: 7,
-      width: 0.12, height: 0.07, visualWidth: 0.15 },
-    rejected: { warningMs: 1500, trackMs: 400, fallMs: 400, impactMs: 350,
+      width: 0.12, height: 0.07, visualWidth: 0.1725 },
+    rejected: { fallMs: 400, impactMs: 350,
       width: 0.25, height: 0.12, visualWidth: 0.32 },
     bed: { warningMs: 1500, speed: 0.7, waves: 3, waveGapMs: 650, smokeMs: 600,
-      width: 0.095, height: 0.105, visualWidth: 0.125 },
+      width: 0.095, height: 0.105, visualWidth: 0.14375 },
   },
 
   /* ---------------- presentation ---------------- */

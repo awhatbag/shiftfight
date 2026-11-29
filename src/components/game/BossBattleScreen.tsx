@@ -195,6 +195,8 @@ type Sim = {
   invulnerableUntil: number;
   nurseHp: number;
   pendingLaugh: boolean;
+  floorShakeUntil: number;
+  raiseHapticAt: number;
 };
 
 export type BossBattleProps = {
@@ -245,7 +247,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
     specialUntil: { avocado: 0, goose: 0, pillow: 0 },
     attacks: [], nextAttackAt: 0, nextAttackId: 0, attackPhase: 1,
     autoAttacks: true, invulnerableUntil: 0, nurseHp: CFG.nurseMaxHp,
-    pendingLaugh: false,
+    pendingLaugh: false, floorShakeUntil: 0, raiseHapticAt: -1,
   });
   const [, setTick] = useState(0);
   const drag = useRef<{ id: number; startX: number; startNurse: number } | null>(null);
@@ -321,6 +323,9 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
           s.nextAttackAt = Math.max(s.nextAttackAt, t + CFG.phaseTransitionMs);
         }
         if (s.nextAttackAt === 0) s.nextAttackAt = t + CFG.attackPhases[currentPhase].intervalMs;
+        if (s.poseAnim === "raise" && t < s.poseUntil && getBossRaiseFrame(t-s.poseStart).enraged && s.raiseHapticAt !== s.poseStart) {
+          buzz(CFG.attackHaptics.raisedArmsMs); s.raiseHapticAt=s.poseStart;
+        }
         const heldRaise = s.poseAnim === "raise" && t < s.poseUntil && getBossRaiseFrame(t-s.poseStart).enraged;
         if (s.autoAttacks && t >= s.nextAttackAt && (t >= s.poseUntil || heldRaise) && t >= s.laughUntil) {
           const kind = chooseNeilAttack(currentPhase, Math.random, s.attacks.length > 0, heldRaise);
@@ -435,9 +440,11 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
       if (s.stage === "active") {
         const result = stepNeilAttacks(s.attacks, t-dtMs, t, s.nurseX,
           { hp:s.nurseHp, invulnerableUntil:s.invulnerableUntil });
+        if (result.floorImpacts > 0) { s.floorShakeUntil=t+CFG.attackFloorShakeMs; buzz(CFG.attackHaptics.floorImpactMs); }
         s.attacks = result.attacks;
         s.invulnerableUntil = result.health.invulnerableUntil;
         if (result.hit) {
+          buzz(CFG.attackHaptics.nurseHitMs);
           s.nurseHp = result.health.hp;
           setNurseHp(s.nurseHp);
           // Do not interrupt a telegraph/attack pose with a laugh.
@@ -481,7 +488,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
     s.stage="active"; s.stageAt=s.t; s.nurseHp=CFG.nurseMaxHp; s.invulnerableUntil=0;
     s.nurseX=L.door.centerX; s.nurseTarget=L.door.centerX; s.nurseY=L.nurseLaneY;
     s.bossX=L.bossStartX;s.bossTarget=L.bossStartX;s.poseAnim=null;s.poseUntil=0;s.laughUntil=0;
-    s.pendingLaugh=false; s.bossPauseUntil=s.t; s.bossLastErraticAt=s.t; drag.current=null;
+    s.pendingLaugh=false; s.floorShakeUntil=0; s.raiseHapticAt=-1; s.bossPauseUntil=s.t; s.bossLastErraticAt=s.t; drag.current=null;
     s.attacks=[];s.projectiles=[];s.ammo=0;s.autoAttacks=true;s.nextAttackAt=0;s.attackPhase=1;
     s.restockRequested=false;s.restockActive=false;s.restockProgress=0;s.restock={elapsedMs:0,completedInZone:false};
     s.specialUntil={avocado:0,goose:0,pillow:0};s.nextFireAt=s.t;s.nurseThrowUntil=0;
@@ -620,6 +627,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
             backgroundImage: `url(${arenaArt.url})`,
             backgroundSize: "100% 100%",
             imageRendering: "pixelated",
+            transform: s.t<s.floorShakeUntil && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? `translate(${Math.sin(s.t*0.09)*CFG.attackFloorShakePx}px, ${Math.cos(s.t*0.12)*CFG.attackFloorShakePx}px)` : undefined,
           }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -855,6 +863,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
             disabled={s.stage!=="active"} onClick={()=>startAttack(kind,true)}>{NEIL_ATTACK_NAMES[kind]}</DevBtn>)}
           <DevBtn onClick={()=>{
             const health=takeNurseDamage({hp:s.nurseHp,invulnerableUntil:s.invulnerableUntil},CFG.damage.clockInOut,s.t);
+            if(health.hp<s.nurseHp) buzz(CFG.attackHaptics.nurseHitMs);
             s.invulnerableUntil=health.invulnerableUntil;adjustNurseHp(health.hp);
           }}>Test hit</DevBtn>
           <DevBtn onClick={resetBattle}>Reset battle</DevBtn>

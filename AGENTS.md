@@ -49,4 +49,4 @@ Neil's nurse combat (auto-fire, straight-line projectiles, Neil hitbox damage, l
 Boss health bars and the right supply/action column live outside the arena pointer surface; only the arena scales world geometry, keeping future action taps separate from movement.
 Special-attack button feedback uses the existing buzz helper to respect the Haptics setting; supplied-art controls remain presentation-only until attacks are defined.
 
-Neil offense uses pure neilAttacks helpers with a shared safe corridor; its bounded runtime never writes saves or awards Stage 4 rewards.
+Neil attacks share a safe corridor and one-shot floor impacts; visual expiry is separate from damage. The bounded runtime never saves or awards rewards.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOSS_BATTLE_CONFIG as C, NEIL_ARENA_LAYOUT as L } from "../config/bossBattleConfig";
 import { phaseFor } from "./bosses";
-import { attackDamage, canStartNeilAttack, chooseNeilAttack, createNeilAttack, laneCenters, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, threatHitsNurse, threatPosition, type NeilAttackKind } from "./neilAttacks";
+import { attackDamage, canStartNeilAttack, chooseNeilAttack, createNeilAttack, floorImpactTime, groundOpacity, laneCenters, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, threatHitsNurse, threatPosition, type NeilAttackKind } from "./neilAttacks";
 
 describe("Stage 3 approved combat rules",()=>{
   it.each([["pen",1],["clockIn",5],["clockOut",5],["roster",5],["rejected",5],["bed",10]] as const)("%s damage is %i HP",(kind,damage)=>expect(attackDamage(kind)).toBe(damage));
@@ -54,6 +54,34 @@ describe("Stage 3 approved combat rules",()=>{
       for(let now=t.launchAt;now<a.endAt;now+=16) expect(threatHitsNurse(a,t,now-16,now,safe)).toBe(false);
     }
   });
+  it("REJECTED remains fully visible on the floor for exactly two seconds before fading",()=>{
+    const a=createNeilAttack(0,"rejected",1,0,0.5,0.5);
+    expect(C.rejectedPrintHoldMs).toBe(2000);
+    expect(groundOpacity(2000,C.rejectedPrintHoldMs)).toBe(1);
+    expect(groundOpacity(2001,C.rejectedPrintHoldMs)).toBeLessThan(1);
+    expect(a.endAt).toBe(a.impactAt+2000+C.attackGroundFadeMs);
+  });
+  it.each(["clockOut","rejected"] as const)("%s tracking shortens each phase and starts above the ceiling",kind=>{
+    const attacks=([1,2,3] as const).map(p=>createNeilAttack(p,kind,p,0,0.5,0.5));
+    expect(attacks.map(a=>a.trackUntil-a.startsAt)).toEqual([1200,800,400]);
+    expect(attacks.map(a=>a.warningEnd-a.startsAt)).toEqual(kind==="clockOut"?[2000,1600,1200]:[2300,1900,1500]);
+    for(const a of attacks) {const t=a.threats[0];if(!t)throw Error("missing");expect(threatPosition(a,t,a.warningEnd).y).toBeLessThan(0);}
+  });
+  it.each(["pen","roster"] as const)("%s starts at Neil rather than in its landing lane",kind=>{
+    const a=createNeilAttack(0,kind,1,0,0.5,0.27);
+    expect(a.threats.length).toBeGreaterThan(0);for(const t of a.threats)expect(t.x).toBe(0.27);
+  });
+  it("beds start mid-smoke and are enlarged by 15 percent",()=>{
+    const a=createNeilAttack(0,"bed",3,0,0.5,0.5);
+    expect(a.threats[0]?.launchAt).toBe(a.warningEnd-C.bossAttacks.bed.smokeMs/2);
+    expect(C.bossAttacks.bed.visualWidth).toBeCloseTo(0.125*1.15);
+  });
+  it("floor impacts emit once and lingering art cannot deal delayed damage",()=>{
+    const a=createNeilAttack(0,"clockIn",1,0,0.5,0.5);const t=a.threats[0];if(!t)throw Error("missing");
+    const impact=floorImpactTime(a,t);
+    expect(stepNeilAttacks([a],impact-1,impact,0.5,{hp:100,invulnerableUntil:0}).floorImpacts).toBeGreaterThan(0);
+    expect(stepNeilAttacks([a],impact+1,impact+16,t.x,{hp:100,invulnerableUntil:0}).health.hp).toBe(100);
+  });
   it("lane walls leave sufficient physical clearance and expire",()=>{
     expect(laneCenters(0.5,C.bossAttacks.roster.width).every(x=>Math.abs(x-0.5)>C.attackSafeGapWidth/2)).toBe(true);
     const a=createNeilAttack(1,"bed",3,0,0.5,0.5);
@@ -64,7 +92,7 @@ describe("Stage 3 approved combat rules",()=>{
     for(const kind of ["pen","clockIn","roster","bed"] as const) for(const phase of [1,2,3] as const)
       for(const nurseX of [L.nurseMinX,0.29,0.5,0.7,L.nurseMaxX]) for(const bossX of [0.2,0.5,0.8]) {
         const a=createNeilAttack(0,kind,phase,0,nurseX,bossX,undefined,()=>0);
-        expect(Math.abs(a.safeX-nurseX)/C.nurseSpeed*1000).toBeLessThan(C.bossAttacks[kind].warningMs);
+        expect(Math.abs(a.safeX-nurseX)/C.nurseSpeed*1000).toBeLessThan(a.warningEnd-a.startsAt);
         for(const t of a.threats) for(let now=t.launchAt;now<a.endAt;now+=32)
           expect(threatHitsNurse(a,t,now-32,now,a.safeX),`${kind} phase ${phase} nurse ${nurseX} boss ${bossX}`).toBe(false);
       }

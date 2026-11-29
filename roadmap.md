@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Refine Neil attack origins, remove gameplay names/requested warnings, shorten target tracking by phase, retain REJECTED for two seconds, add ground linger/fade/shake/haptics and enlarge rosters/beds with mid-smoke emergence; 42 tests passed, all six live attacks, ground print expiry, haptic calls, trolley restocking and 320/448 portrait layouts verified without page errors.
+
 - [x] Stage 3: crop supplied Neil attack artwork, implement six warned/fair attack patterns and collision-only nurse damage/invulnerability, preserve Stage 2 and freeze combat at zero HP without progression rewards.
 - [x] Stage 3: configurable random phase scheduling and isolated developer attack/HP/reset controls; 37 focused tests passed, all six actual hits/dodges, 60/25 phase atlas rows, 1200ms invulnerability, two concurrent safe-corridor patterns, unchanged save progress, firing/restocking and 320/390/448 portrait framing verified without page errors; no battle timer or missing assets, Stage 4 outcomes deferred.
 
