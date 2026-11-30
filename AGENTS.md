@@ -49,5 +49,6 @@ Neil's nurse combat (auto-fire, straight-line projectiles, Neil hitbox damage, l
 Boss health bars and the right supply/action column live outside the arena pointer surface; only the arena scales world geometry, keeping future action taps separate from movement.
 Nurse specials use battle-local effects and cooldowns; catastrophe completion awards deduplicated ownership in existing saves through nurseCollectibles helpers, never Dev completions. Shared non-interactive collectible artwork renders reward and locker displays.
 Neil's stun ring uses four padded cells cropped directly from the supplied sheet; frame timing derives from remaining stun time so the visual freezes and expires with its existing gameplay effect.
+Pillow feather puffs use eight padded supplied-art cells and the existing ability clock at activation/expiry; presentation never extends immunity or writes progression.
 
 Neil attacks share a safe corridor and one-shot floor impacts; visual expiry is separate from damage. The bounded runtime never saves or awards rewards.

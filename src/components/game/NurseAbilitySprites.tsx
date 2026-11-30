@@ -1,5 +1,7 @@
 import burst from '@/assets/boss/avocado_burst.png.asset.json';
-import whirlwind from '@/assets/boss/pillow_whirlwind.png.asset.json';
+import { useEffect, useRef } from 'react';
+import whirlwind from '@/assets/boss/pillow_whirlwind_transparent.png.asset.json';
+import featherPuff from '@/assets/boss/pillow_feather_puff.png.asset.json';
 import avocado from '@/assets/avocado1.png.asset.json';
 import goose from '@/assets/goose-attack_goose.png.asset.json';
 import cloud from '@/assets/goose-melee_cloud.png.asset.json';
@@ -10,6 +12,15 @@ import type { AbilityRuntime } from '@/game/nurseAbilities';
 /** Supplied images and padded goose/stun atlases; gameplay owns effect expiry. */
 export function NurseAbilitySprites({state:s,now,width:W,height:H,nurseX,nurseY,bossX}:{state:AbilityRuntime;now:number;width:number;height:number;nurseX:number;nurseY:number;bossX:number}) {
   const a=s.avocado,g=s.goose;
+  const pillowEndAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (s.pillowRemaining > 0) pillowEndAt.current = now + s.pillowRemaining;
+  }, [s.pillowRemaining, now]);
+  const pillowElapsed = C.nurseAbilities.pillow.durationMs - s.pillowRemaining;
+  const puffElapsed = s.pillowRemaining > 0
+    ? pillowElapsed
+    : pillowEndAt.current === null ? -1 : now - pillowEndAt.current;
+  const puffFrame = Math.floor(puffElapsed / C.nurseAbilities.pillow.puffFrameMs);
   const picture=(src:string,x:number,y:number,size:number,extra:React.CSSProperties={})=>
     <img src={src} alt="" draggable={false} className="pointer-events-none absolute object-contain [image-rendering:pixelated]" style={{left:x*W-size/2,top:y*H-size/2,width:size,height:size,zIndex:36,...extra}}/>;
   return <>
@@ -24,5 +35,6 @@ export function NurseAbilitySprites({state:s,now,width:W,height:H,nurseX,nurseY,
       {g.mode==='attacking'&&<div className="absolute inset-x-0 top-1/2 -translate-y-1/2 [image-rendering:pixelated]" style={{aspectRatio:'560 / 360',backgroundImage:`url(${cloud.url})`,backgroundSize:'800% 100%',backgroundPosition:`${Math.floor(g.elapsed/C.nurseAbilities.goose.frameMs)%8/7*100}% 0%`}}/>}
     </div>}
     {s.pillowRemaining>0&&<div data-nurse-ability="pillow">{picture(whirlwind.url,nurseX,nurseY-L.nurseHeight/2,C.nurseAbilities.pillow.size*H,{opacity:Math.min(1,s.pillowRemaining/C.nurseAbilities.pillow.edgeFadeMs,(C.nurseAbilities.pillow.durationMs-s.pillowRemaining)/C.nurseAbilities.pillow.edgeFadeMs),transform:`rotate(${now/C.nurseAbilities.pillow.spinMs*360}deg)`,zIndex:34})}</div>}
+    {puffFrame>=0&&puffFrame<8&&<div data-pillow-feather-puff data-puff-frame={puffFrame} aria-hidden="true" className="pointer-events-none absolute [image-rendering:pixelated]" style={{left:nurseX*W-C.nurseAbilities.pillow.puffSize*H/2,top:(nurseY-L.nurseHeight/2)*H-C.nurseAbilities.pillow.puffSize*H*(482/448)/2,width:C.nurseAbilities.pillow.puffSize*H,height:C.nurseAbilities.pillow.puffSize*H*(482/448),zIndex:35,backgroundImage:`url(${featherPuff.url})`,backgroundSize:'800% 100%',backgroundPosition:`${puffFrame/7*100}% 0%`}}/>}
   </>;
 }

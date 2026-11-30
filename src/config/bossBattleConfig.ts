@@ -92,7 +92,8 @@ export const BOSS_BATTLE_CONFIG = {
     /** Supplied four-frame anticlockwise star ring above Neil, visible only during the avocado stun. */
     stunStars: { frameMs: 160, width: 0.23, offsetY: -0.17 },
     goose: { speed: 0.8, attackMs: 1400, frameMs: 120, size: 0.16, outsideY: 1.06, doorClearY: 0.94, insideY: 0.93 },
-    pillow: { durationMs: 7000, size: 0.27, spinMs: 1600, edgeFadeMs: 250 },
+    /** Supplied eight-frame feather puff on appearance/disappearance; presentation only. */
+    pillow: { durationMs: 7000, size: 0.27, spinMs: 1600, edgeFadeMs: 250, puffFrameMs: 90, puffSize: 0.3 },
     /** Crying art is drawn at the existing chair/body scale, bottom-anchored. */
     cryHeight: 0.17,
   },
