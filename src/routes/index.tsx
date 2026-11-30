@@ -15,6 +15,8 @@ import { FiredScreen } from "@/components/game/FiredScreen";
 import { LadderScreen } from "@/components/game/LadderScreen";
 import { BossBattleScreen } from "@/components/game/BossBattleScreen";
 import { bossById, markDefeated, unlockAfterLevel, type BossProgress } from "@/game/bosses";
+import { collectibleAvailability, normalizeCollectibles, unlockCatastropheCollectible } from "@/game/nurseCollectibles";
+import type { SpecialId } from "@/game/nurseAbilities";
 import { CreditsScreen } from "@/components/game/CreditsScreen";
 import { CharacterScreen } from "@/components/game/CharacterScreen";
 import {
@@ -116,6 +118,7 @@ type SaveData = {
   highestLevel?: number;
   wardProgress?: WardProgress;
   bossProgress?: BossProgress;
+  nurseCollectibles?: SpecialId[];
   /** character identity + cosmetics (separate from gameplay equipment) */
   character?: PlayerCharacter;
   /** shared catastrophe rotation; older saves start a fresh schedule */
@@ -337,6 +340,7 @@ function Game() {
   const [highestLevel, setHighestLevel] = useState(1);
   const [wardProgress, setWardProgress] = useState<WardProgress>({});
   const [bossProgress, setBossProgress] = useState<BossProgress>({});
+  const [nurseCollectibles, setNurseCollectibles] = useState<SpecialId[]>([]);
   const [bossRun, setBossRun] = useState<{ id: string; dev: boolean } | null>(null);
   const [soundOn, setSoundOn] = useState(true);
   const [musicOn, setMusicOnState] = useState(isMusicOn);
@@ -433,6 +437,7 @@ function Game() {
       highestLevel,
       wardProgress,
       bossProgress,
+      nurseCollectibles,
       catastropheSchedule,
       character,
     };
@@ -491,6 +496,7 @@ function Game() {
     setHighestLevel(d.highestLevel ?? d.level ?? 1);
     setWardProgress(d.wardProgress ?? {});
     setBossProgress(d.bossProgress ?? {});
+    setNurseCollectibles(normalizeCollectibles(d.nurseCollectibles));
     setCatastropheSchedule(normalizeSchedule(d.catastropheSchedule));
     setJobSecurity(d.jobSecurity ?? JOB_SECURITY_START);
     if (d.character) {
@@ -614,6 +620,7 @@ function Game() {
       highestLevel: nextHighest,
       wardProgress: nextWardProgress,
       bossProgress: nextBossProgress,
+      nurseCollectibles,
       character,
       catastropheSchedule: nextSchedule,
     });
@@ -705,6 +712,7 @@ function Game() {
       setHighestLevel(1);
       setWardProgress({});
       setBossProgress({});
+      setNurseCollectibles([]);
       setCatastropheSchedule(newSchedule());
       setUpgrades({ speed: 0, response: 0, equipment: 0 });
       setStaff([]);
@@ -844,6 +852,7 @@ function Game() {
               boss={bossById(bossRun.id)!}
               character={character}
               dev={bossRun.dev}
+              {...(!bossRun.dev ? { abilityAvailability: collectibleAvailability(nurseCollectibles) } : {})}
               onExit={() => setPhase(bossRun.dev ? "dev" : "ladder")}
               onVictory={() => {
                 const next = markDefeated(bossProgress, bossRun.id);
@@ -874,6 +883,12 @@ function Game() {
             autoSaveOn={autoSaveOn}
             onToggleAutoSave={toggleAutoSave}
             onEnd={endShift}
+            onCatastropheComplete={(id, source) => {
+              if (source === "dev") return;
+              const next = unlockCatastropheCollectible(nurseCollectibles, id, source);
+              setNurseCollectibles(next);
+              autoSaveData({ ...currentSaveData(), nurseCollectibles: next });
+            }}
             onSave={saveProgress}
             onQuit={() => setPhase("intro")}
             jobSecurity={jobSecurity}
@@ -909,6 +924,7 @@ function Game() {
         {phase === "shop" && (
           <GameErrorBoundary screen="shop" onReturn={() => setPhase("intro")}>
           <UpgradeScreen
+            nurseCollectibles={nurseCollectibles}
             character={character}
             points={points}
             level={level}

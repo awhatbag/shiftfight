@@ -213,7 +213,7 @@ export type BossBattleProps = {
   dev?: boolean;
   onExit: () => void;
   onVictory?: () => void;
-  /** Explicit battle availability, separate from unimplemented collectible inventory. */
+  /** Catastrophe-earned availability supplied by the saved game; Dev Mode overrides separately. */
   abilityAvailability?: AbilityAvailability;
 };
 
@@ -838,7 +838,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit, ability
                 type="button"
                 variant="ghost"
                 aria-label={btn.label}
-                aria-description={!availableAbilities[btn.id] ? 'Availability awaiting confirmation' : resolving ? 'Ability resolving' : cooling ? `Ready in ${Math.ceil(remainingMs / 1000)} seconds` : undefined}
+                aria-description={!availableAbilities[btn.id] ? 'Complete the matching catastrophe to unlock' : resolving ? 'Ability resolving' : cooling ? `Ready in ${Math.ceil(remainingMs / 1000)} seconds` : undefined}
                 disabled={cooling || resolving || !availableAbilities[btn.id] || s.stage !== 'active'}
                 className="boss-special-button relative aspect-square h-auto max-h-full w-full min-w-0 rounded-full p-0 hover:bg-transparent"
                 onClick={() => useAbility(btn.id)}

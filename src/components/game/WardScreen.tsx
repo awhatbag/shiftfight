@@ -147,6 +147,7 @@ export function WardScreen({
   autoSaveOn,
   onToggleAutoSave,
   onEnd,
+  onCatastropheComplete,
   onSave,
   onQuit,
   jobSecurity = 100,
@@ -172,6 +173,7 @@ export function WardScreen({
   autoSaveOn: boolean;
   onToggleAutoSave: () => void;
   onEnd: (s: ShiftStats) => void;
+  onCatastropheComplete?: (id: string, source: "auto" | "dev") => void;
   /** save progress locally from the in-shift menu */
   onSave?: () => void;
   /** leave the shift and go back to the title screen */
@@ -719,6 +721,7 @@ export function WardScreen({
     const outcome = def.grade(avocadoTally.current);
     stats.current.catastrophe = outcome;
     stats.current.catastropheSummary = { name: def.intro.title, outcome, ...def.conclusion(outcome), tally: { ...avocadoTally.current } };
+    onCatastropheComplete?.(def.id, stats.current.catastropheSource ?? "dev");
     setAvocadoResult({ ...stats.current.catastropheSummary });
     setAvocadoPhase("conclusion");
     /* the closing card waits for the player's "Continue shift" tap */
@@ -1647,7 +1650,7 @@ export function WardScreen({
           <CatastropheIntro catastrophe={catastrophe} buttonLabel={avocadoIntroLabel} onStart={() => { playForwardClick(); startAvocadoWave(); }} />
         )}
         {avocadoPhase === "conclusion" && avocadoResult && (
-          <CatastropheConclusion result={avocadoResult} tally={avocadoTally.current} outcomeSprites={catastrophe.outcomeSprites} onContinue={finishCatastrophe} />
+          <CatastropheConclusion result={avocadoResult} tally={avocadoTally.current} outcomeSprites={catastrophe.outcomeSprites} onContinue={finishCatastrophe} catastropheId={stats.current.catastropheSource === "auto" ? catastrophe.id : undefined} />
         )}
         {phase === "ready" && !briefing && <ReadyCue cue={cue} />}
         {tutorial && phase === "play" && tutStep === 0 && <TutorialOverlay step={0} onNext={() => setTutStep(1)} />}

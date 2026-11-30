@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Add Dev-testable battle-local avocado (5 HP, two-second stun), goose (10 HP, door entry/exit, nurse firing gated during melee), and pillow (seven-second immunity) using supplied whole artwork and phase-appropriate crying sprites. 57 tests passed; live contact damage, 60/25 phase changes, actual barrage protection, effect lockout, trolley refill, firing, zero-HP freeze, unchanged saves and 320/390 portrait layouts verified without errors.
-- [ ] Enable normal-battle collectible availability once the user confirms unlock/use rules; no rewards, purchases or inventory rules invented, existing five-second cooldown preserved.
+- [x] Unlock abilities on matching automatic catastrophe completion, persist ownership in existing saves, show image/description in matching catastrophe summaries and small image-only icons beneath the locker-room nurse. 23 focused tests passed; real automatic Avalanche awarded and saved avocado at its conclusion, shift-to-locker displayed only its small image, and normal Neil battle enabled avocado contact/stun while goose/pillow stayed locked; no browser errors. Dev completions grant nothing and existing cooldowns remain.
 - [ ] Complete ability visuals when supplied: avocado stun-star circle and standalone feather-puff animation; pillow whirlwind currently retains the uploaded baked-in checkerboard (no automatic cropping or background alteration).
 
 - [x] Add game-wide fetched/decoded artwork loading with real progress, four concurrent downloads, retry and boss-specific loading before combat mounts; 41 tests passed, delayed-download boss entry, failed-download retry, normal ward entry and 320/390/1280 layouts verified without page errors. Custom loading artwork awaits the user's later design.

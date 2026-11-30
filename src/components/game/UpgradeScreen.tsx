@@ -15,6 +15,8 @@ import { Nurse } from "./Nurse";
 import type { PlayerCharacter } from "@/game/character";
 import { useState, type ReactNode } from "react";
 import lockerBg from "@/assets/locker-room-bg.jpg";
+import type { SpecialId } from "@/game/nurseAbilities";
+import { NurseCollectibleImage } from "./NurseCollectibleImage";
 
 function Section({
   title,
@@ -75,7 +77,9 @@ export function UpgradeScreen({
   onBack,
   onCustomise,
   character,
+  nurseCollectibles = [],
 }: {
+  nurseCollectibles?: SpecialId[];
   character: PlayerCharacter;
   points: number;
   level: number;
@@ -173,6 +177,7 @@ export function UpgradeScreen({
           </h2>
         </div>
         <div className="relative z-10 grid grid-cols-[minmax(0,1fr)_minmax(0,11rem)] items-end gap-1 px-2 pb-3">
+          <div className="flex min-w-0 flex-col items-center">
           <button
             type="button"
             onClick={onCustomise}
@@ -182,6 +187,10 @@ export function UpgradeScreen({
           >
             <Nurse character={character} variant="preview" className="h-full" />
           </button>
+          {nurseCollectibles.length > 0 && <div aria-label="Collected nurse abilities" className="mt-1 flex justify-center gap-2">
+            {nurseCollectibles.map(id => <NurseCollectibleImage key={id} id={id} className="h-8 w-8" />)}
+          </div>}
+          </div>
           <div className="mb-1 flex flex-col items-stretch gap-2">
             <div className="locker-glass p-2.5">
               <p className="font-display text-base font-black uppercase leading-none">Your nurse</p>

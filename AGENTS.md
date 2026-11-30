@@ -47,6 +47,6 @@ Neil uses one uniform, bottom-anchored atlas cut from the supplied per-phase she
 Neil's presentation applies config-owned phase scale compensation to both sprite dimensions before bottom anchoring; this offsets atlas enlargement without changing poses, movement or gameplay.
 Neil's nurse combat (auto-fire, straight-line projectiles, Neil hitbox damage, low-ammo threshold, and zone-based trolley restocking) uses pure helpers in src/game/nurseProjectiles.ts driven exclusively by src/config/bossBattleConfig.ts.
 Boss health bars and the right supply/action column live outside the arena pointer surface; only the arena scales world geometry, keeping future action taps separate from movement.
-Nurse specials use pure battle-local effects, explicit availability and existing cooldown/haptics; no inventory or save rules are invented.
+Nurse specials use battle-local effects and cooldowns; catastrophe completion awards deduplicated ownership in existing saves through nurseCollectibles helpers, never Dev completions. Shared non-interactive collectible artwork renders reward and locker displays.
 
 Neil attacks share a safe corridor and one-shot floor impacts; visual expiry is separate from damage. The bounded runtime never saves or awards rewards.
