@@ -89,6 +89,8 @@ export const BOSS_BATTLE_CONFIG = {
      unlock/consumption policy is deliberately not invented here. */
   nurseAbilities: {
     avocado: { speed: 1.2, size: 0.09, burstSize: 0.2, splatterSize: 0.12, splatterOffsetY: -0.075, splatterOpacity: 0.25, flickerMs: 120, stunMs: 2000, burstMs: 500, hitbox: { width: 0.08, height: 0.06 } },
+    /** Supplied four-frame anticlockwise star ring above Neil, visible only during the avocado stun. */
+    stunStars: { frameMs: 160, width: 0.23, offsetY: -0.17 },
     goose: { speed: 0.8, attackMs: 1400, frameMs: 120, size: 0.16, outsideY: 1.06, doorClearY: 0.94, insideY: 0.93 },
     pillow: { durationMs: 7000, size: 0.27, spinMs: 1600, edgeFadeMs: 250 },
     /** Crying art is drawn at the existing chair/body scale, bottom-anchored. */
