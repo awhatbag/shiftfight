@@ -30,6 +30,11 @@ import { buzz } from "@/lib/sfx";
 import { NeilAttackSprites } from "./NeilAttackSprites";
 import { canStartNeilAttack, chooseNeilAttack, createNeilAttack, liveAttacks, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, type NeilAttack, type NeilAttackKind } from "@/game/neilAttacks";
 import { activateSpecial, cooldownRemaining } from "@/game/specialCooldowns";
+import { activateAbility, abilityResolving, bossInterrupted, DEV_ABILITIES, emptyAbilities, gooseAttacking, nurseProtected, stepAbilities, UNCONFIRMED_ABILITIES, type AbilityAvailability, type AbilityRuntime } from "@/game/nurseAbilities";
+import { NurseAbilitySprites } from './NurseAbilitySprites';
+import cryNormal from '@/assets/boss/neil_cry_normal.png.asset.json';
+import cryFlustered from '@/assets/boss/neil_cry_flustered.png.asset.json';
+import cryDishevelled from '@/assets/boss/neil_cry_dishevelled.png.asset.json';
 import {
   createAimedProjectile,
   emptyNurseSupplies,
@@ -197,6 +202,8 @@ type Sim = {
   pendingLaugh: boolean;
   floorShakeUntil: number;
   raiseHapticAt: number;
+  abilities: AbilityRuntime;
+  abilityTime: number;
 };
 
 export type BossBattleProps = {
@@ -206,9 +213,12 @@ export type BossBattleProps = {
   dev?: boolean;
   onExit: () => void;
   onVictory?: () => void;
+  /** Explicit battle availability, separate from unimplemented collectible inventory. */
+  abilityAvailability?: AbilityAvailability;
 };
 
-export function BossBattleScreen({ boss, character, dev = false, onExit }: BossBattleProps) {
+export function BossBattleScreen({ boss, character, dev = false, onExit, abilityAvailability }: BossBattleProps) {
+  const availableAbilities = abilityAvailability ?? (dev ? DEV_ABILITIES : UNCONFIRMED_ABILITIES);
   const [nurseHp, setNurseHp] = useState<number>(CFG.nurseMaxHp);
   const [bossHp, setBossHp] = useState<number>(CFG.bossMaxHp);
   const phase = phaseFor(bossHp);
@@ -248,6 +258,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
     attacks: [], nextAttackAt: 0, nextAttackId: 0, attackPhase: 1,
     autoAttacks: true, invulnerableUntil: 0, nurseHp: CFG.nurseMaxHp,
     pendingLaugh: false, floorShakeUntil: 0, raiseHapticAt: -1,
+    abilities: emptyAbilities(), abilityTime: 0,
   });
   const [, setTick] = useState(0);
   const drag = useRef<{ id: number; startX: number; startNurse: number } | null>(null);
@@ -283,9 +294,30 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
       if (s.stage !== "won" && s.stage !== "lost") s.t += dt * 1000;
       const t = s.t;
       const dtMs = dt * 1000;
+      // Ability exit animations may finish after lethal damage; combat remains stopped.
+      s.abilityTime += dtMs;
+      const interruptedBefore = bossInterrupted(s.abilities);
+      const protectedBefore = nurseProtected(s.abilities);
+      const abilityStep = stepAbilities(s.abilities, dtMs, s.bossX, s.doorFrame >= DOOR.frames - 1);
+      s.abilities = abilityStep.state;
+      if (abilityStep.damage > 0 && s.stage === 'active') {
+        const hp = Math.max(0, bossHpRef.current - abilityStep.damage);
+        bossHpRef.current = hp; setBossHp(hp);
+        if (hp === 0) s.stage = 'won';
+      }
+      const interrupted = interruptedBefore || bossInterrupted(s.abilities);
+      if (interrupted && s.stage === 'active') {
+        // Preserve pending poses/selection instead of resetting or cancelling attacks.
+        if (s.poseUntil > t-dtMs) { s.poseUntil += dtMs; s.poseStart += dtMs; }
+        if (s.laughUntil > t-dtMs) s.laughUntil += dtMs;
+        s.nextAttackAt += dtMs; s.bossPauseUntil += dtMs;
+      }
+      const g = s.abilities.goose;
+      if (g) s.doorOpen = (g.mode === 'entering' && g.y > CFG.nurseAbilities.goose.doorClearY) || (g.mode === 'leaving' && g.y >= CFG.nurseAbilities.goose.insideY);
+      else if (s.stage !== 'entering') s.doorOpen = false;
 
       /* door: step toward its target frame (0 closed … 4 fully open) */
-      if (t - s.doorAt >= CFG.doorFrameMs) {
+      if ((s.stage === 'won' || s.stage === 'lost') ? g !== null : t - s.doorAt >= CFG.doorFrameMs) {
         const want = s.doorOpen ? DOOR.frames - 1 : 0;
         if (s.doorFrame !== want) {
           s.doorFrame += s.doorFrame < want ? 1 : -1;
@@ -316,7 +348,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
       }
 
       if (s.stage === "active") {
-        if (s.pendingLaugh && t >= s.poseUntil) { s.laughUntil = t + CFG.bossLaughMs; s.pendingLaugh = false; }
+        if (!interrupted && s.pendingLaugh && t >= s.poseUntil) { s.laughUntil = t + CFG.bossLaughMs; s.pendingLaugh = false; }
         const currentPhase = phaseFor(bossHpRef.current);
         if (s.attackPhase !== currentPhase) {
           s.attackPhase = currentPhase;
@@ -327,7 +359,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
           buzz(CFG.attackHaptics.raisedArmsMs); s.raiseHapticAt=s.poseStart;
         }
         const heldRaise = s.poseAnim === "raise" && t < s.poseUntil && getBossRaiseFrame(t-s.poseStart).enraged;
-        if (s.autoAttacks && t >= s.nextAttackAt && (t >= s.poseUntil || heldRaise) && t >= s.laughUntil) {
+        if (!interrupted && s.autoAttacks && t >= s.nextAttackAt && (t >= s.poseUntil || heldRaise) && t >= s.laughUntil) {
           const live = liveAttacks(s.attacks, t);
           const kind = chooseNeilAttack(currentPhase, Math.random, live.length > 0, heldRaise);
           if (canStartNeilAttack(live, kind, currentPhase)) startAttack(kind);
@@ -358,7 +390,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
         }
 
         /* automatic nurse attacks: fire every nurseFireIntervalMs when ammo remains and not restocking */
-        if (!s.restockActive && s.ammo > 0 && t >= s.nextFireAt) {
+        if (!gooseAttacking(s.abilities) && !s.restockActive && s.ammo > 0 && t >= s.nextFireAt) {
           const shot = takeNurseProjectile(s);
           if (shot) {
             s.ammo = shot.ammo;
@@ -381,7 +413,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
 
         /* Neil glides between random spots; faster and more erratic as his HP declines */
         const moveProfile = bossMovementProfile(bossHpRef.current, CFG.bossMaxHp);
-        if (!canBossGlide(s.poseAnim, t, s.poseUntil)) {
+        if (interrupted || !canBossGlide(s.poseAnim, t, s.poseUntil)) {
           s.bossMoving = 0;
         } else if (t >= s.bossPauseUntil) {
           const bdx = s.bossTarget - s.bossX;
@@ -419,7 +451,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
       let hits = 0;
       const remaining: NurseProjectile[] = [];
       for (const shot of s.projectiles) {
-        if (s.stage !== "active") { remaining.push(shot); continue; }
+        if (s.stage !== "active" || gooseAttacking(s.abilities)) { remaining.push(shot); continue; }
         const nextShot = stepProjectile(shot, dt);
         if (
           s.stage === "active" &&
@@ -440,10 +472,10 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
       }
       if (s.stage === "active") {
         const result = stepNeilAttacks(s.attacks, t-dtMs, t, s.nurseX,
-          { hp:s.nurseHp, invulnerableUntil:s.invulnerableUntil });
+          { hp:s.nurseHp, invulnerableUntil:protectedBefore ? Infinity : s.invulnerableUntil });
         if (result.floorImpacts > 0) { s.floorShakeUntil=t+CFG.attackFloorShakeMs; buzz(CFG.attackHaptics.floorImpactMs); }
         s.attacks = result.attacks;
-        s.invulnerableUntil = result.health.invulnerableUntil;
+        if (!protectedBefore) s.invulnerableUntil = result.health.invulnerableUntil;
         if (result.hit) {
           buzz(CFG.attackHaptics.nurseHitMs);
           s.nurseHp = result.health.hp;
@@ -467,7 +499,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
 
   function startAttack(kind: NeilAttackKind, isolated = false) {
     const s = sim.current;
-    if (s.stage !== "active") return;
+    if (s.stage !== "active" || bossInterrupted(s.abilities)) return;
     if (isolated) { s.attacks = []; s.autoAttacks = false; s.laughUntil = 0; s.pendingLaugh=false; }
     const reuseRaise = !isolated && kind !== "pen" && s.poseAnim === "raise" && s.t<s.poseUntil && getBossRaiseFrame(s.t-s.poseStart).enraged;
     const a = createNeilAttack(s.nextAttackId++, kind, phaseFor(bossHpRef.current), s.t-(reuseRaise?5*CFG.bossRaiseStepMs:0),
@@ -493,6 +525,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
     s.attacks=[];s.projectiles=[];s.ammo=0;s.autoAttacks=true;s.nextAttackAt=0;s.attackPhase=1;
     s.restockRequested=false;s.restockActive=false;s.restockProgress=0;s.restock={elapsedMs:0,completedInZone:false};
     s.specialUntil={avocado:0,goose:0,pillow:0};s.nextFireAt=s.t;s.nurseThrowUntil=0;
+    s.abilities=emptyAbilities();s.doorOpen=false;
     bossHpRef.current=CFG.bossMaxHp;setBossHp(CFG.bossMaxHp);setNurseHp(CFG.nurseMaxHp);
   };
 
@@ -515,6 +548,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
   };
 
   const s = sim.current;
+  const crying = bossInterrupted(s.abilities);
   const H = arenaPx.h || 1;
   const W = arenaPx.w || 1;
 
@@ -564,8 +598,8 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
   const poseScale = poseActive ? CFG.bossPhasePoseScale[phase] : 1;
   const neilH = L.bossCellHeight * H * NEIL_CELL_SCALE * CFG.bossPhaseScale[phase] * moveScale * laughScale * poseScale;
   const neilW = (neilH * atlas.cellW) / atlas.cellH;
-  const neilShakeX = bossEnraged ? Math.sin(s.t * 0.085) * 3 : 0;
-  const neilShakeY = bossEnraged ? Math.cos(s.t * 0.11) * 1.5 : 0;
+  const neilShakeX = bossEnraged && !crying ? Math.sin(s.t * 0.085) * 3 : 0;
+  const neilShakeY = bossEnraged && !crying ? Math.cos(s.t * 0.11) * 1.5 : 0;
 
   /* ---- door geometry ---- */
   const doorW = L.door.widthFrac * W;
@@ -594,6 +628,15 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
     s.ammo = refillNurseSupplies().ammo;
     s.restockRequested = false;
     s.nextFireAt = Math.min(s.nextFireAt, s.t);
+  };
+  const useAbility = (id: SpecialId) => {
+    if (s.stage !== 'active') return;
+    const next = activateAbility(s.abilities, id, availableAbilities, s.nurseX, s.nurseY);
+    if (!next) return;
+    const until = activateSpecial(s.specialUntil[id], s.t);
+    if (until === null) return;
+    s.abilities = next; s.specialUntil[id] = until; buzz(25);
+    if (id === 'goose') s.doorOpen = true;
   };
   return (
     <div className="relative flex h-full w-full flex-col bg-background">
@@ -685,20 +728,24 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
             data-boss-enraged={bossEnraged ? "true" : undefined}
             data-boss-phase={phase}
             data-boss-animation={anim}
+            data-boss-stunned={s.abilities.stunRemaining > 0 ? 'true' : 'false'}
+            data-boss-crying={crying ? 'true' : 'false'}
             style={{
               left: s.bossX * W - neilW / 2 + neilShakeX,
               top: L.bossLaneY * H - neilH - bob * neilH + neilShakeY,
               width: neilW,
               height: neilH,
               zIndex: 10,
-              filter: bossEnraged
+              filter: bossEnraged && !crying
                 ? "sepia(0.85) hue-rotate(-44deg) saturate(4.4) brightness(0.92) drop-shadow(0 0 6px hsla(0, 95%, 48%, 0.72))"
                 : undefined,
             }}
             role="img"
             aria-label={laughing ? "Neil laughing" : `Neil, phase ${phase}`}
           >
-            <SheetCell atlas={atlas} col={col} row={row} style={{ width: "100%", height: "100%" }} />
+            {crying ? <img src={phase === 1 ? cryNormal.url : phase === 2 ? cryFlustered.url : cryDishevelled.url} alt="" draggable={false}
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 object-contain object-bottom [image-rendering:pixelated]"
+              style={{height:CFG.nurseAbilities.cryHeight*H,width:neilW}} /> : <SheetCell atlas={atlas} col={col} row={row} style={{ width: "100%", height: "100%" }} />}
           </div>
 
           {/* nurse — the player's own sprite and appearance */}
@@ -706,6 +753,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
             className="absolute flex justify-center"
             data-nurse-sprite
             data-invulnerable={s.t < s.invulnerableUntil ? "true" : "false"}
+            data-pillow-protected={nurseProtected(s.abilities) ? 'true' : 'false'}
             style={{
               left: s.nurseX * W - nurseH / 2,
               top: nursePxY - nurseH,
@@ -732,6 +780,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
                 top: shot.y * H - size / 2,
               }} />;
           })}
+          <NurseAbilitySprites state={s.abilities} now={s.abilityTime} width={W} height={H} nurseX={s.nurseX} nurseY={s.nurseY} bossX={s.bossX}/>
 
           {/* bottom door (frame 0 closed, 1–4 opening) */}
           <SheetCell
@@ -781,6 +830,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
             {SPECIAL_BUTTONS.map((btn) => {
               const remainingMs = cooldownRemaining(s.specialUntil[btn.id], s.t);
               const cooling = remainingMs > 0;
+              const resolving = abilityResolving(s.abilities, btn.id);
               const readySegments = Math.floor((1 - remainingMs / CFG.specialCooldownMs) * RESTOCK_PIXELS.length);
               return (
               <Button
@@ -788,21 +838,16 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
                 type="button"
                 variant="ghost"
                 aria-label={btn.label}
-                aria-description={cooling ? `Ready in ${Math.ceil(remainingMs / 1000)} seconds` : undefined}
-                disabled={cooling}
+                aria-description={!availableAbilities[btn.id] ? 'Availability awaiting confirmation' : resolving ? 'Ability resolving' : cooling ? `Ready in ${Math.ceil(remainingMs / 1000)} seconds` : undefined}
+                disabled={cooling || resolving || !availableAbilities[btn.id] || s.stage !== 'active'}
                 className="boss-special-button relative aspect-square h-auto max-h-full w-full min-w-0 rounded-full p-0 hover:bg-transparent"
-                onClick={() => {
-                  const until = activateSpecial(s.specialUntil[btn.id], s.t);
-                  if (until === null) return;
-                  s.specialUntil[btn.id] = until;
-                  buzz(25);
-                }}
+                onClick={() => useAbility(btn.id)}
               >
                 <span className="boss-special-button-face pointer-events-none relative grid h-full w-full place-items-center">
                   <img src={specialButtonArt.url} alt="" draggable={false} className="h-full w-full object-contain" />
                   <img src={btn.src} alt="" draggable={false} className={`absolute ${btn.sizeClass} object-contain [image-rendering:pixelated]`} />
                 </span>
-                {cooling && (
+                {(cooling || resolving) && (
                   <span className="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden="true">
                     <svg viewBox="-1 -1 26 26" className="h-[62%] w-[62%]" shapeRendering="crispEdges" data-cooldown-ring>
                       {RESTOCK_PIXELS.map(([x, y], index) => (
@@ -863,9 +908,9 @@ export function BossBattleScreen({ boss, character, dev = false, onExit }: BossB
           {(Object.keys(NEIL_ATTACK_NAMES) as NeilAttackKind[]).map(kind=><DevBtn key={kind}
             disabled={s.stage!=="active"} onClick={()=>startAttack(kind,true)}>{NEIL_ATTACK_NAMES[kind]}</DevBtn>)}
           <DevBtn onClick={()=>{
-            const health=takeNurseDamage({hp:s.nurseHp,invulnerableUntil:s.invulnerableUntil},CFG.damage.clockInOut,s.t);
+            const health=takeNurseDamage({hp:s.nurseHp,invulnerableUntil:nurseProtected(s.abilities)?Infinity:s.invulnerableUntil},CFG.damage.clockInOut,s.t);
             if(health.hp<s.nurseHp) buzz(CFG.attackHaptics.nurseHitMs);
-            s.invulnerableUntil=health.invulnerableUntil;adjustNurseHp(health.hp);
+            if(!nurseProtected(s.abilities))s.invulnerableUntil=health.invulnerableUntil;adjustNurseHp(health.hp);
           }}>Test hit</DevBtn>
           <DevBtn onClick={resetBattle}>Reset battle</DevBtn>
         </DevBossPanel>

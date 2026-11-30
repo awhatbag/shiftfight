@@ -51,6 +51,7 @@ export const BOSS_BATTLE_CONFIG = {
     /** HP removed from Neil per nurse projectile hit */
     nurseProjectile: 1,
     gooseAbility: 10,
+    avocadoAbility: 5,
     pen: 1,
     roster: 5,
     clockInOut: 5,
@@ -83,6 +84,16 @@ export const BOSS_BATTLE_CONFIG = {
   nurseThrowPoseMs: 350,
   /** Independent cooldown after pressing each nurse special button (milliseconds). */
   specialCooldownMs: 5000,
+
+  /* Battle-local ability effects. Preserve the existing five-second button cooldown;
+     unlock/consumption policy is deliberately not invented here. */
+  nurseAbilities: {
+    avocado: { speed: 1.2, size: 0.09, burstSize: 0.2, splatterSize: 0.12, splatterOffsetY: -0.075, splatterOpacity: 0.25, flickerMs: 120, stunMs: 2000, burstMs: 500, hitbox: { width: 0.08, height: 0.06 } },
+    goose: { speed: 0.8, attackMs: 1400, frameMs: 120, size: 0.16, outsideY: 1.06, doorClearY: 0.94, insideY: 0.93 },
+    pillow: { durationMs: 7000, size: 0.27, spinMs: 1600, edgeFadeMs: 250 },
+    /** Crying art is drawn at the existing chair/body scale, bottom-anchored. */
+    cryHeight: 0.17,
+  },
 
   /* ---------------- Neil's offensive attacks — Stage 3 ---------------- */
   /** Nurse collision body: centered above her feet, in arena fractions. */
