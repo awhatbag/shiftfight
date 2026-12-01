@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest';
-import { activateAbility, abilityResolving, bossInterrupted, DEV_ABILITIES, emptyAbilities, gooseAttacking, nurseProtected, stepAbilities, UNCONFIRMED_ABILITIES } from './nurseAbilities';
+import { activateAbility, abilityResolving, bossCrying, bossInterrupted, DEV_ABILITIES, emptyAbilities, gooseAttacking, nurseProtected, stepAbilities, UNCONFIRMED_ABILITIES } from './nurseAbilities';
 import { phaseFor } from './bosses';
 import { BOSS_BATTLE_CONFIG as C, NEIL_ARENA_LAYOUT as L } from '@/config/bossBattleConfig';
 
@@ -24,6 +24,30 @@ describe('battle-local nurse abilities',()=>{
     expect(s.stunRemaining).toBe(2000);expect(bossInterrupted(s)).toBe(true);
     s=stepAbilities(s,1999,0.5).state;expect(bossInterrupted(s)).toBe(true);
     s=stepAbilities(s,1,0.5).state;expect(bossInterrupted(s)).toBe(false);
+  });
+  it('avocado impacts near Neil’s centre rather than his perimeter',()=>{
+    const targetY=L.bossLaneY+C.bossHitbox.offsetY;
+    const perimeter={...emptyAbilities(),avocado:{x:0.5,y:targetY+C.bossHitbox.height/2,mode:'flying' as const,elapsed:0}};
+    expect(stepAbilities(perimeter,10,0.5).damage).toBe(0);
+    const centre={...perimeter,avocado:{...perimeter.avocado,y:targetY}};
+    expect(stepAbilities(centre,10,0.5).damage).toBe(5);
+  });
+  it('avocado crying lasts three seconds without extending the two-second stun',()=>{
+    let s=launch('avocado');
+    while(s.avocado?.mode==='flying')s=stepAbilities(s,50,0.5).state;
+    s=stepAbilities(s,2000,0.5).state;
+    expect(bossInterrupted(s)).toBe(false);expect(bossCrying(s)).toBe(true);
+    s=stepAbilities(s,999,0.5).state;expect(bossCrying(s)).toBe(true);
+    s=stepAbilities(s,1,0.5).state;expect(bossCrying(s)).toBe(false);
+  });
+  it('goose crying starts after melee disappears and lasts 2400 ms',()=>{
+    let s=launch('goose');
+    while(!gooseAttacking(s))s=stepAbilities(s,50,0.5).state;
+    expect(bossCrying(s)).toBe(false);
+    s=stepAbilities(s,1399,0.5).state;expect(bossCrying(s)).toBe(false);
+    s=stepAbilities(s,1,0.5).state;expect(gooseAttacking(s)).toBe(false);expect(bossCrying(s)).toBe(true);
+    s=stepAbilities(s,2399,0.5).state;expect(bossCrying(s)).toBe(true);
+    s=stepAbilities(s,1,0.5).state;expect(bossCrying(s)).toBe(false);
   });
   it('goose enters through the door, hits for 10 once, then exits',()=>{
     let s=launch('goose');const waiting=stepAbilities(s,50,0.5,false);

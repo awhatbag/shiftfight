@@ -30,7 +30,7 @@ import { buzz } from "@/lib/sfx";
 import { NeilAttackSprites } from "./NeilAttackSprites";
 import { canStartNeilAttack, chooseNeilAttack, createNeilAttack, liveAttacks, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, type NeilAttack, type NeilAttackKind } from "@/game/neilAttacks";
 import { activateSpecial, cooldownRemaining } from "@/game/specialCooldowns";
-import { activateAbility, abilityResolving, bossInterrupted, DEV_ABILITIES, emptyAbilities, gooseAttacking, nurseProtected, stepAbilities, UNCONFIRMED_ABILITIES, type AbilityAvailability, type AbilityRuntime } from "@/game/nurseAbilities";
+import { activateAbility, abilityResolving, bossCrying, bossInterrupted, DEV_ABILITIES, emptyAbilities, gooseAttacking, nurseProtected, stepAbilities, UNCONFIRMED_ABILITIES, type AbilityAvailability, type AbilityRuntime } from "@/game/nurseAbilities";
 import { NurseAbilitySprites } from './NurseAbilitySprites';
 import cryNormal from '@/assets/boss/neil_cry_normal.png.asset.json';
 import cryFlustered from '@/assets/boss/neil_cry_flustered.png.asset.json';
@@ -548,7 +548,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit, ability
   };
 
   const s = sim.current;
-  const crying = bossInterrupted(s.abilities);
+  const crying = bossCrying(s.abilities);
   const H = arenaPx.h || 1;
   const W = arenaPx.w || 1;
 
@@ -736,6 +736,7 @@ export function BossBattleScreen({ boss, character, dev = false, onExit, ability
               width: neilW,
               height: neilH,
               zIndex: 10,
+              visibility: gooseAttacking(s.abilities) ? 'hidden' : undefined,
               filter: bossEnraged && !crying
                 ? "sepia(0.85) hue-rotate(-44deg) saturate(4.4) brightness(0.92) drop-shadow(0 0 6px hsla(0, 95%, 48%, 0.72))"
                 : undefined,

@@ -1,5 +1,4 @@
 import { BOSS_BATTLE_CONFIG as C, NEIL_ARENA_LAYOUT as L } from '@/config/bossBattleConfig';
-import { hitsBossHitbox } from './nurseProjectiles';
 
 export type SpecialId = 'avocado' | 'goose' | 'pillow';
 /** No inventory or save writes: availability is supplied separately by the caller. */
@@ -8,12 +7,13 @@ export const UNCONFIRMED_ABILITIES: AbilityAvailability = { avocado:false, goose
 export const DEV_ABILITIES: AbilityAvailability = { avocado:true, goose:true, pillow:true };
 type Avocado = { x:number; y:number; mode:'flying'|'burst'; elapsed:number };
 type Goose = { x:number; y:number; mode:'entering'|'attacking'|'leaving'; elapsed:number };
-export type AbilityRuntime = { avocado:Avocado|null; goose:Goose|null; pillowRemaining:number; stunRemaining:number };
-export function emptyAbilities(): AbilityRuntime { return { avocado:null, goose:null, pillowRemaining:0, stunRemaining:0 }; }
+export type AbilityRuntime = { avocado:Avocado|null; goose:Goose|null; pillowRemaining:number; stunRemaining:number; cryRemaining:number };
+export function emptyAbilities(): AbilityRuntime { return { avocado:null, goose:null, pillowRemaining:0, stunRemaining:0, cryRemaining:0 }; }
 export function abilityResolving(s:AbilityRuntime, id:SpecialId):boolean {
   return id==='avocado' ? s.avocado!==null || s.stunRemaining>0 : id==='goose' ? s.goose!==null : s.pillowRemaining>0;
 }
 export function gooseAttacking(s:AbilityRuntime):boolean { return s.goose?.mode==='attacking'; }
+export function bossCrying(s:AbilityRuntime):boolean { return s.cryRemaining>0 && !gooseAttacking(s); }
 export function nurseProtected(s:AbilityRuntime):boolean { return s.pillowRemaining>0; }
 export function bossInterrupted(s:AbilityRuntime):boolean { return s.stunRemaining>0 || gooseAttacking(s); }
 export function activateAbility(s:AbilityRuntime, id:SpecialId, available:AbilityAvailability, nurseX:number, nurseY:number):AbilityRuntime|null {
@@ -29,15 +29,18 @@ function approach(x:number,y:number,tx:number,ty:number,speed:number,dt:number) 
 }
 /** Contact transitions own damage, so one activation cannot hit twice. */
 export function stepAbilities(old:AbilityRuntime,dt:number,bossX:number,doorReady=true) {
-  const s:AbilityRuntime={...old,pillowRemaining:Math.max(0,old.pillowRemaining-dt),stunRemaining:Math.max(0,old.stunRemaining-dt)};
+  const s:AbilityRuntime={...old,pillowRemaining:Math.max(0,old.pillowRemaining-dt),stunRemaining:Math.max(0,old.stunRemaining-dt),cryRemaining:Math.max(0,old.cryRemaining-dt)};
   let damage=0;
   if(old.avocado) {
     const a={...old.avocado,elapsed:old.avocado.elapsed+dt};
     if(a.mode==='flying') {
-      const p=approach(a.x,a.y,bossX,L.bossLaneY+C.bossHitbox.offsetY,C.nurseAbilities.avocado.speed,dt);
+      const rollMs=C.nurseAbilities.avocado.rollStepMs;
+      const steppedDt=(Math.floor(a.elapsed/rollMs)-Math.floor(old.avocado.elapsed/rollMs))*rollMs;
+      const p=approach(a.x,a.y,bossX,L.bossLaneY+C.bossHitbox.offsetY,C.nurseAbilities.avocado.speed,steppedDt);
       a.x=p.x;a.y=p.y;
-      if(hitsBossHitbox(a,bossX,L.bossLaneY,C.nurseAbilities.avocado.hitbox)) {
+      if(Math.hypot(a.x-bossX,(a.y-(L.bossLaneY+C.bossHitbox.offsetY))/L.aspect)<=C.nurseAbilities.avocado.impactRadius) {
         a.mode='burst';a.elapsed=0;damage+=C.damage.avocadoAbility;s.stunRemaining=C.nurseAbilities.avocado.stunMs;
+        s.cryRemaining=C.nurseAbilities.cryMs.avocado;
       }
     }
     s.avocado=a.mode==='burst'&&a.elapsed>=C.nurseAbilities.avocado.burstMs?null:a;
@@ -54,6 +57,7 @@ export function stepAbilities(old:AbilityRuntime,dt:number,bossX:number,doorRead
       }
     } else if(g.mode==='attacking'&&g.elapsed>=C.nurseAbilities.goose.attackMs) {
       g.mode='leaving';g.elapsed=0;
+      s.cryRemaining=C.nurseAbilities.cryMs.goose;
     } else if(g.mode==='leaving') {
       const p=approach(g.x,g.y,L.door.centerX,g.y<cfg.doorClearY?cfg.doorClearY+0.01:cfg.outsideY,cfg.speed,dt);
       if(g.y<cfg.doorClearY||doorReady){g.x=p.x;g.y=p.y;}

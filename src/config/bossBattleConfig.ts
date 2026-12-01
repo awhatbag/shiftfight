@@ -88,12 +88,15 @@ export const BOSS_BATTLE_CONFIG = {
   /* Battle-local ability effects. Preserve the existing five-second button cooldown;
      unlock/consumption policy is deliberately not invented here. */
   nurseAbilities: {
-    avocado: { speed: 1.2, size: 0.09, burstSize: 0.2, splatterSize: 0.12, splatterOffsetY: -0.075, splatterOpacity: 0.25, flickerMs: 120, stunMs: 2000, burstMs: 500, hitbox: { width: 0.08, height: 0.06 } },
+    // 30% smaller; burst uses this same size. Contact is near Neil's centre, not his outer hitbox.
+    avocado: { speed: 1.2, size: 0.063, rollStepMs: 100, splatterSize: 0.12, splatterOffsetY: -0.075, splatterOpacity: 0.25, flickerMs: 120, stunMs: 2000, burstMs: 500, impactRadius: 0.015 },
     /** Supplied four-frame anticlockwise star ring above Neil, visible only during the avocado stun. */
     stunStars: { frameMs: 160, width: 0.23, offsetY: -0.17 },
-    goose: { speed: 0.8, attackMs: 1400, frameMs: 120, size: 0.16, outsideY: 1.06, doorClearY: 0.94, insideY: 0.93 },
-    /** Supplied eight-frame feather puff on appearance/disappearance; presentation only. */
-    pillow: { durationMs: 7000, size: 0.27, spinMs: 1600, edgeFadeMs: 250, puffFrameMs: 90, puffSize: 0.3 },
+    goose: { speed: 0.8, attackMs: 1400, frameMs: 120, size: 0.16, cloudWidth: 0.46, outsideY: 1.06, doorClearY: 0.94, insideY: 0.93 },
+    /** Feather puff only on appearance; hemisphere clips orbit behind/in front of the nurse. */
+    pillow: { durationMs: 7000, size: 0.27, spinMs: 1600, edgeFadeMs: 250, startScale: 0.35, flickerMs: 60, puffFrameMs: 90, puffSize: 0.3 },
+    /** Presentation only: one second longer than the previous reaction; goose crying starts after melee. */
+    cryMs: { avocado: 3000, goose: 2400 },
     /** Crying art is drawn at the existing chair/body scale, bottom-anchored. */
     cryHeight: 0.17,
   },

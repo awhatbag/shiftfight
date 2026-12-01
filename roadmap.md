@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Refine pillow depth/growth/flicker expiry, larger goose melee with post-cloud crying, smaller stepped avocado with central equal-size burst, and one-second-longer crying; 48 focused tests passed and portrait battle verified all effects with no page errors.
+
 - [x] Add Dev-testable battle-local avocado (5 HP, two-second stun), goose (10 HP, door entry/exit, nurse firing gated during melee), and pillow (seven-second immunity) using supplied whole artwork and phase-appropriate crying sprites. 57 tests passed; live contact damage, 60/25 phase changes, actual barrage protection, effect lockout, trolley refill, firing, zero-HP freeze, unchanged saves and 320/390 portrait layouts verified without errors.
 - [x] Unlock abilities on matching automatic catastrophe completion, persist ownership in existing saves, show image/description in matching catastrophe summaries and small image-only icons beneath the locker-room nurse. 23 focused tests passed; real automatic Avalanche awarded and saved avocado at its conclusion, shift-to-locker displayed only its small image, and normal Neil battle enabled avocado contact/stun while goose/pillow stayed locked; no browser errors. Dev completions grant nothing and existing cooldowns remain.
 - [x] Integrate the supplied four-frame anticlockwise star ring during Neil's existing two-second avocado stun; all four frames and synchronous expiry verified in portrait Dev battle, HP 95 and saves unchanged, no browser errors; seven ability tests passed. Other artwork and gameplay unchanged.
