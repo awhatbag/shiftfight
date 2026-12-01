@@ -38,12 +38,10 @@ import cryDishevelled from '@/assets/boss/neil_cry_dishevelled.png.asset.json';
 import {
   createAimedProjectile,
   emptyNurseSupplies,
-  hitsBossHitbox,
   isLowAmmo,
-  isProjectileInBounds,
   refillNurseSupplies,
   shouldRestockAtTrolley,
-  stepProjectile,
+  stepNurseProjectile,
   stepRestockState,
   takeNurseProjectile,
   type NurseProjectile,
@@ -451,17 +449,13 @@ export function BossBattleScreen({ boss, character, dev = false, onExit, ability
       let hits = 0;
       const remaining: NurseProjectile[] = [];
       for (const shot of s.projectiles) {
-        if (s.stage !== "active" || gooseAttacking(s.abilities)) { remaining.push(shot); continue; }
-        const nextShot = stepProjectile(shot, dt);
-        if (
-          s.stage === "active" &&
-          bossHpRef.current > 0 &&
-          hitsBossHitbox(nextShot, s.bossX, L.bossLaneY, CFG.nurseProjectileHitbox, CFG.bossHitbox)
-        ) {
-          hits += 1;
-          continue;
-        }
-        if (isProjectileInBounds(nextShot)) remaining.push(nextShot);
+        if (s.stage !== "active") { remaining.push(shot); continue; }
+        const result = stepNurseProjectile(
+          shot, dt, s.bossX, L.bossLaneY,
+          bossHpRef.current > 0 && !gooseAttacking(s.abilities),
+        );
+        if (result.hit) hits += 1;
+        if (result.projectile) remaining.push(result.projectile);
       }
       s.projectiles = remaining;
       if (hits > 0) {

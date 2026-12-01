@@ -10,6 +10,7 @@ import {
   refillNurseSupplies,
   shouldRestockAtTrolley,
   stepProjectile,
+  stepNurseProjectile,
   stepRestockState,
   takeNurseProjectile,
 } from "./nurseProjectiles";
@@ -45,6 +46,25 @@ describe("Neil nurse supplies", () => {
 });
 
 describe("Nurse projectiles & Neil hitbox", () => {
+  it("keeps airborne supplies moving through Neil without damage during goose melee, then removes them off-arena", () => {
+    const laneY = NEIL_ARENA_LAYOUT.bossLaneY;
+    const centerY = laneY + BOSS_BATTLE_CONFIG.bossHitbox.offsetY;
+    const shot = { id: 1, item: 0, x: 0.5, y: centerY + 0.1, vx: 0, vy: -1, ageMs: 0 };
+    const passing = stepNurseProjectile(shot, 0.1, 0.5, laneY, false);
+    expect(passing.hit).toBe(false);
+    expect(passing.projectile?.y).toBeCloseTo(centerY);
+    expect(passing.projectile?.ageMs).toBe(100);
+    if (!passing.projectile) throw new Error("Supply disappeared during melee");
+    const expired = stepNurseProjectile(passing.projectile, 2, 0.5, laneY, false);
+    expect(expired).toEqual({ projectile: null, hit: false });
+  });
+
+  it("allows normal single-hit supply damage outside goose melee", () => {
+    const laneY = NEIL_ARENA_LAYOUT.bossLaneY;
+    const shot = { id: 1, item: 0, x: 0.5, y: laneY + BOSS_BATTLE_CONFIG.bossHitbox.offsetY + 0.1, vx: 0, vy: -1, ageMs: 0 };
+    expect(stepNurseProjectile(shot, 0.1, 0.5, laneY, true)).toEqual({ projectile: null, hit: true });
+  });
+
   it("travels in a straight line toward Neil's position at fire time and leaves bounds if it misses", () => {
     const aspect = NEIL_ARENA_LAYOUT.aspect;
     const speed = BOSS_BATTLE_CONFIG.nurseProjectileSpeed;

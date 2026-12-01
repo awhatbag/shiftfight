@@ -114,6 +114,21 @@ export function hitsBossHitbox(
   );
 }
 
+/** In-flight supplies keep moving during goose melee, but pass through Neil. */
+export function stepNurseProjectile(
+  shot: NurseProjectile,
+  dtSec: number,
+  bossX: number,
+  bossLaneY: number,
+  damageEnabled: boolean,
+): { projectile: NurseProjectile | null; hit: boolean } {
+  const next = stepProjectile(shot, dtSec);
+  if (damageEnabled && hitsBossHitbox(next, bossX, bossLaneY)) {
+    return { projectile: null, hit: true };
+  }
+  return { projectile: isProjectileInBounds(next) ? next : null, hit: false };
+}
+
 export function isInRestockZone(
   x: number,
   y: number,
