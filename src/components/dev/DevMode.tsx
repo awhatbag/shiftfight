@@ -51,7 +51,8 @@ export type DevApi = {
   setJobSecurity: (n: number) => void;
   openLadder: () => void;
   /** launches a boss battle in test mode (never touches saved progress) */
-  launchBoss: (id: string) => void;
+  launchBoss: (id: string, skipIntro?: boolean) => void;
+  previewBossProgression: () => void;
   resetSave: () => void;
   character: PlayerCharacter;
   setCharacter: (c: PlayerCharacter) => void;
@@ -690,6 +691,8 @@ export const DEV_CATEGORIES: Category[] = [
         {BOSSES.map((b) => (
           <Row key={b.id} label={`${b.stage} · ${b.name} — ${b.title}`}>
             <Chip onClick={() => api.launchBoss(b.id)}>Launch test battle</Chip>
+            <Chip onClick={() => api.launchBoss(b.id, false)}>Launch with intro</Chip>
+            <Chip onClick={api.previewBossProgression}>Shift 10 → 10.1 preview</Chip>
           </Row>
         ))}
         <Placeholder text="Test battles show phase and HP controls and never change saved progress or unlocks." />

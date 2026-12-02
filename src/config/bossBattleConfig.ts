@@ -13,6 +13,24 @@
  */
 
 export const BOSS_BATTLE_CONFIG = {
+  /* Stage 4 encounter presentation/navigation; combat values below are unchanged. */
+  encounter: {
+    urgentHeading: "URGENT MEETING",
+    victoryHeading: "VICTORY!",
+    defeatHeading: "DEFEAT!",
+    fadeMs: 500,
+    urgentHoldMs: 1200,
+    countdownStepMs: 800,
+    fightCueMs: 700,
+    outcomeFadeMs: 500,
+    outcomeFrameMs: 240,
+    // Existing destination: the level ladder. No new level or reward is created.
+    postVictory: "ladder",
+    exitDestination: "ladder",
+    // A fresh attempt replays the introduction and starts with the existing empty trolley HUD.
+    retryIntroduction: true,
+    outcomeSprite: { width: 0.42, bottom: 0.67 },
+  },
   /* ---------------- health ---------------- */
   nurseMaxHp: 100,
   bossMaxHp: 100,

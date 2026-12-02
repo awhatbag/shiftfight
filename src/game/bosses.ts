@@ -53,7 +53,25 @@ export function unlockAfterLevel(p: BossProgress, clearedLevel: number): BossPro
 }
 
 export function markDefeated(p: BossProgress, id: string): BossProgress {
+  if (p[id]?.defeated) return p;
   return { ...p, [id]: { ...p[id], unlocked: true, defeated: true } };
+}
+
+/** Use the existing nurse-projectile-first update order: lethal Neil damage wins. */
+export function battleOutcome(bossHp: number, nurseHp: number): "won" | "lost" | null {
+  if (bossHp <= 0) return "won";
+  if (nurseHp <= 0) return "lost";
+  return null;
+}
+
+/** Route the existing shop continuation through an unlocked, undefeated boss gate. */
+export function pendingBoss(level: number, p: BossProgress): BossDef | undefined {
+  return BOSSES.find(b => level > b.afterLevel && bossUnlocked(b, p) && !bossDefeated(b, p));
+}
+
+/** Developer outcome previews must not mutate even the in-memory progression. */
+export function completeBoss(p: BossProgress, id: string, dev: boolean): BossProgress {
+  return dev ? p : markDefeated(p, id);
 }
 
 /** a level is reachable only once every boss placed before it is beaten */

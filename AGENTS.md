@@ -53,3 +53,5 @@ Neil's stun ring uses four padded cells cropped directly from the supplied sheet
 Pillow hemispheres share one rotating image behind/in front of the nurse; growth, activation-only puff, flicker expiry and separate post-melee crying clocks never extend protection or combat interruption.
 
 Neil attacks share a safe corridor and one-shot floor impacts; visual expiry is separate from damage. The bounded runtime never saves or awards rewards.
+
+Neil's existing simulation owns intro/countdown/active/outcome states; a single terminal transition clears combat effects before reporting victory once. Launch/retry share createBattleSim in bossBattleState.ts, not timers or controllers. The existing Neil-first lethal update order breaks ties. Dialogue lives in neilDialogue.ts; encounter presentation/navigation uses bossBattleConfig.ts. Shop continuation respects pendingBoss, while developer progression previews use isolated progress and never invoke saved completion.

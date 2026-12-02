@@ -81,6 +81,7 @@
 }
 
 :root {
+  --boss-transition-black: oklch(0 0 0);
   --radius: 1rem;
   --background: oklch(0.97 0.02 210);
   --foreground: oklch(0.28 0.05 250);

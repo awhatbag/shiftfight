@@ -14,7 +14,8 @@ import { UpgradeScreen } from "@/components/game/UpgradeScreen";
 import { FiredScreen } from "@/components/game/FiredScreen";
 import { LadderScreen } from "@/components/game/LadderScreen";
 import { BossBattleScreen } from "@/components/game/BossBattleScreen";
-import { bossById, markDefeated, unlockAfterLevel, type BossProgress } from "@/game/bosses";
+import { bossById, completeBoss, pendingBoss, unlockAfterLevel, type BossProgress } from "@/game/bosses";
+import { BOSS_BATTLE_CONFIG } from "@/config/bossBattleConfig";
 import { collectibleAvailability, normalizeCollectibles, unlockCatastropheCollectible } from "@/game/nurseCollectibles";
 import type { SpecialId } from "@/game/nurseAbilities";
 import { CreditsScreen } from "@/components/game/CreditsScreen";
@@ -234,12 +235,14 @@ function TopBar({
   onBack,
   onMenu,
   onContinue,
+  nextBoss,
 }: {
   phase: Phase;
   level: number;
   onBack: () => void;
   onMenu: () => void;
   onContinue?: () => void;
+  nextBoss?: { stage: string; name: string } | undefined;
 }) {
   /* level already advanced when the shift ended, so it IS the next shift */
   const nextLevel = level;
@@ -262,9 +265,9 @@ function TopBar({
             className="ds-btn ds-btn-go flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 px-3 font-display text-sm font-black uppercase drop-shadow-[0_1px_0_var(--locker-navy)]"
           >
             <span className="shrink-0 bg-[var(--locker-navy)] px-1.5 py-0.5 text-[11px] text-[var(--locker-yellow)]">
-              LV{nextLevel}
+              LV{nextBoss?.stage ?? nextLevel}
             </span>
-            <span className="min-w-0 truncate">{nextTitle.title}</span>
+            <span className="min-w-0 truncate">{nextBoss ? `Boss · ${nextBoss.name}` : nextTitle.title}</span>
             <span className="shrink-0 animate-pulse text-base">▶</span>
           </button>
         )}
@@ -341,7 +344,8 @@ function Game() {
   const [wardProgress, setWardProgress] = useState<WardProgress>({});
   const [bossProgress, setBossProgress] = useState<BossProgress>({});
   const [nurseCollectibles, setNurseCollectibles] = useState<SpecialId[]>([]);
-  const [bossRun, setBossRun] = useState<{ id: string; dev: boolean } | null>(null);
+  const [bossRun, setBossRun] = useState<{ id: string; dev: boolean; skipIntro?: boolean } | null>(null);
+  const [devBossPreview, setDevBossPreview] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [musicOn, setMusicOnState] = useState(isMusicOn);
   const [hapticsOn, setHapticsOn] = useState(true);
@@ -687,10 +691,11 @@ function Game() {
       writeCharacter(next);
     },
     openLadder: () => setPhase("ladder"),
-    launchBoss: (id: string) => {
-      setBossRun({ id, dev: true });
+    launchBoss: (id: string, skipIntro = true) => {
+      setBossRun({ id, dev: true, skipIntro });
       setPhase("boss");
     },
+    previewBossProgression: () => { setDevBossPreview(true); setPhase("ladder"); },
     resetSave: () => {
       try {
         window.localStorage.removeItem(SAVE_KEY);
@@ -762,7 +767,8 @@ function Game() {
   }
 
   function play() {
-
+    const pending = pendingBoss(level, bossProgress);
+    if (pending) { setBossRun({ id: pending.id, dev: false }); setPhase("boss"); return; }
     setScheduledCatastropheId(pickCatastrophe(catastropheSchedule, level));
     setRunKey((k) => k + 1);
     setShiftPatientNames(shuffledPatientNames(MAX_BEDS));
@@ -777,7 +783,7 @@ function Game() {
       <div className="relative flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-background shadow-2xl">
         <AdBanner />
         {phase !== "dev" && phase !== "shift" && phase !== "boss" && (
-          <TopBar phase={phase} level={level} onBack={handleBack} onMenu={() => setMenuOpen(true)} onContinue={play} />
+          <TopBar phase={phase} level={level} nextBoss={pendingBoss(level, bossProgress)} onBack={handleBack} onMenu={() => setMenuOpen(true)} onContinue={play} />
         )}
         <div className="relative flex-1 overflow-hidden">
 
@@ -831,38 +837,47 @@ function Game() {
         )}
         {phase === "ladder" && (
           <LadderScreen
-            highestLevel={highestLevel}
-            currentLevel={level}
-            bossProgress={bossProgress}
+            highestLevel={devBossPreview ? 11 : highestLevel}
+            currentLevel={devBossPreview ? 11 : level}
+            bossProgress={devBossPreview ? unlockAfterLevel({}, 10) : bossProgress}
             onPickBoss={(id) => {
-              setBossRun({ id, dev: false });
+              setBossRun({ id, dev: devBossPreview, skipIntro: false });
+              setDevBossPreview(false);
               setPhase("boss");
             }}
             onPick={(l) => {
+              if (devBossPreview) { setDevBossPreview(false); setPhase("dev"); return; }
               setLevel(l);
               play();
             }}
-            onBack={() => setPhase("intro")}
+            onBack={() => { setPhase(devBossPreview ? "dev" : "intro"); setDevBossPreview(false); }}
           />
         )}
-        {phase === "boss" && bossRun && bossById(bossRun.id) && (
+        {phase === "boss" && bossRun && (() => {
+          const boss = bossById(bossRun.id);
+          if (!boss) return null;
+          return (
           <GameErrorBoundary key={`boss-${bossRun.id}`} screen="ward" onReturn={() => setPhase("intro")}>
             <ArtworkLoadingGate artwork={bossArtwork}>
             <BossBattleScreen
-              boss={bossById(bossRun.id)!}
+              boss={boss}
               character={character}
               dev={bossRun.dev}
+              skipIntro={bossRun.skipIntro ?? false}
               {...(!bossRun.dev ? { abilityAvailability: collectibleAvailability(nurseCollectibles) } : {})}
-              onExit={() => setPhase(bossRun.dev ? "dev" : "ladder")}
+              onExit={() => setPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.exitDestination)}
+              onContinue={() => setPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.postVictory)}
               onVictory={() => {
-                const next = markDefeated(bossProgress, bossRun.id);
+                const next = completeBoss(bossProgress, bossRun.id, bossRun.dev);
+                if (next === bossProgress) return;
                 setBossProgress(next);
                 autoSaveData({ ...currentSaveData(), bossProgress: next });
               }}
             />
             </ArtworkLoadingGate>
           </GameErrorBoundary>
-        )}
+          );
+        })()}
         {phase === "shift" && (
           <GameErrorBoundary key={runKey} screen="ward" onReturn={() => setPhase("intro")}>
           <WardScreen

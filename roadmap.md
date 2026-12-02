@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Stage 4: connect Neil’s introduction, supplied animated outcomes, complete retry/exit cleanup and existing Shift 10/save progression without changing combat.
+- [x] Verify normal victory persistence with unchanged rewards, actual collision defeat and fresh retry, developer outcomes/save isolation, portrait artwork and 73 focused regression tests. Exit returns to the existing ladder; developer exit returns to Dev Mode.
+
 - [x] Refine pillow depth/growth/flicker expiry, larger goose melee with post-cloud crying, smaller stepped avocado with central equal-size burst, and one-second-longer crying; 48 focused tests passed and portrait battle verified all effects with no page errors.
 
 - [x] Add Dev-testable battle-local avocado (5 HP, two-second stun), goose (10 HP, door entry/exit, nurse firing gated during melee), and pillow (seven-second immunity) using supplied whole artwork and phase-appropriate crying sprites. 57 tests passed; live contact damage, 60/25 phase changes, actual barrage protection, effect lockout, trolley refill, firing, zero-HP freeze, unchanged saves and 320/390 portrait layouts verified without errors.
