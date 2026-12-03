@@ -5,7 +5,7 @@ import defeatOffice from "@/assets/boss/neil_defeat_office.png.asset.json";
 import sleepArt from "@/assets/boss/neil_sleep_silhouette.png.asset.json";
 import smugArt from "@/assets/boss/neil_smug_final.png.asset.json";
 import { NEIL_INTRO_DIALOGUE } from "@/game/neilDialogue";
-import { createBattleSim, type Sim } from "@/game/bossBattleState";
+import { continueBattleIntroduction, createBattleSim, type Sim } from "@/game/bossBattleState";
 import { ReadyCue } from "./WardOverlays";
 import doorArt from "@/assets/boss/neil_door_strip.png.asset.json";
 import neilArt from "@/assets/boss/neil_10_1_atlas.png.asset.json";
@@ -184,6 +184,7 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
   const sim = useRef<Sim>(createBattleSim(skipIntro));
   const [, setTick] = useState(0);
   const [dialogueLine, setDialogueLine] = useState(0);
+  const [cryArtReady, setCryArtReady] = useState<Partial<Record<BossPhase, boolean>>>({});
   const outcomeReported = useRef(false);
   const victoryCallback = useRef(onVictory);
   victoryCallback.current = onVictory;
@@ -238,9 +239,6 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
       s.t += dt * 1000; // presentation clock; combat branches run only in ACTIVE.
       const t = s.t;
       const dtMs = dt * 1000;
-      if (s.stage === "urgent" && t - s.stageAt >= CFG.encounter.fadeMs + CFG.encounter.urgentHoldMs + CFG.encounter.fadeMs) {
-        s.stage = "entering"; s.stageAt = t; s.doorAt = t;
-      }
       if (s.stage === "countdown" && t - s.stageAt >= CFG.encounter.countdownStepMs * 3 + CFG.encounter.fightCueMs) {
         s.stage = "active"; s.stageAt = t;
         s.nextFireAt = t; s.nextAttackAt = t + CFG.attackPhases[1].intervalMs;
@@ -552,8 +550,7 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
 
   const ended = s.stage === "won" || s.stage === "lost";
   const urgentElapsed = s.t - s.stageAt;
-  const urgentOpacity = Math.min(1, urgentElapsed / CFG.encounter.fadeMs,
-    (CFG.encounter.fadeMs * 2 + CFG.encounter.urgentHoldMs - urgentElapsed) / CFG.encounter.fadeMs);
+  const urgentOpacity = Math.min(1, urgentElapsed / CFG.encounter.fadeMs);
   const advanceDialogue = () => {
     if (s.stage !== "dialogue") return;
     if (dialogueLine < NEIL_INTRO_DIALOGUE.length - 1) setDialogueLine(line => line + 1);
@@ -685,7 +682,6 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
               width: neilW,
               height: neilH,
               zIndex: 10,
-              visibility: gooseAttacking(s.abilities) ? 'hidden' : undefined,
               filter: bossEnraged && !crying
                 ? "sepia(0.85) hue-rotate(-44deg) saturate(4.4) brightness(0.92) drop-shadow(0 0 6px hsla(0, 95%, 48%, 0.72))"
                 : undefined,
@@ -693,9 +689,16 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
             role="img"
             aria-label={laughing ? "Neil laughing" : `Neil, phase ${phase}`}
           >
-            {crying ? <img src={phase === 1 ? cryNormal.url : phase === 2 ? cryFlustered.url : cryDishevelled.url} alt="" draggable={false}
-              className="absolute bottom-0 left-1/2 -translate-x-1/2 object-contain object-bottom [image-rendering:pixelated]"
-              style={{height:CFG.nurseAbilities.cryHeight*H,width:neilW}} /> : <SheetCell atlas={atlas} col={col} row={row} style={{ width: "100%", height: "100%" }} />}
+            <div className="h-full w-full" style={{visibility:crying && cryArtReady[phase] ? 'hidden' : 'visible'}}>
+              <SheetCell atlas={atlas} col={col} row={row} style={{ width: "100%", height: "100%" }} />
+            </div>
+            {([cryNormal, cryFlustered, cryDishevelled] as const).map((art, index) => {
+              const artPhase = (index + 1) as BossPhase;
+              return <img key={art.url} src={art.url} alt="" draggable={false}
+                onLoad={() => setCryArtReady(ready => ({...ready, [artPhase]:true}))}
+                className="absolute bottom-0 left-1/2 -translate-x-1/2 object-contain object-bottom [image-rendering:pixelated]"
+                style={{height:CFG.nurseAbilities.cryHeight*H,width:neilW,visibility:crying && phase === artPhase && cryArtReady[artPhase] ? 'visible' : 'hidden'}} />;
+            })}
           </div>
 
           {/* nurse — the player's own sprite and appearance */}
@@ -816,17 +819,18 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
         </div>
       </div>
 
-      {s.stage === "urgent" && <div className="absolute inset-0 z-50 grid place-items-center bg-[var(--boss-transition-black)] text-background"
-        style={{ opacity: urgentOpacity }} role="status">
-        <h1 className="pixel-count px-4 text-center text-4xl">{CFG.encounter.urgentHeading}</h1>
+      {s.stage === "urgent" && <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-[var(--boss-transition-black)] px-6 text-background"
+        style={{ opacity: urgentOpacity }} role="dialog" aria-label="Urgent meeting summons">
+        <h1 className="boss-retro-heading max-w-sm text-center text-xl leading-loose">{CFG.encounter.urgentHeading}</h1>
+        <Button className="boss-retro-button w-full max-w-xs" onClick={() => continueBattleIntroduction(s)}>Continue ▶</Button>
       </div>}
-      {s.stage === "dialogue" && <div className="absolute inset-x-3 bottom-3 z-50 rounded-lg border-4 border-border bg-card p-4 shadow-xl" role="dialog" aria-label="Neil's urgent meeting">
-        <p className="font-display text-sm font-black uppercase text-primary">Neil · Rostering Manager</p>
-        <p className="my-3 text-base font-bold leading-relaxed">“{NEIL_INTRO_DIALOGUE[dialogueLine]}”</p>
-        <Button className="chunky-press w-full font-display font-black uppercase" onClick={advanceDialogue}>
+      {s.stage === "dialogue" && <div className="boss-retro-dialogue absolute inset-x-3 bottom-3 z-50 p-4" role="dialog" aria-label="Neil's urgent meeting">
+        <p className="boss-retro-heading text-xs leading-relaxed text-primary">Neil · Rostering Manager</p>
+        <p className="my-3 font-mono text-base font-bold leading-relaxed">“{NEIL_INTRO_DIALOGUE[dialogueLine]}”</p>
+        <Button className="boss-retro-button w-full" onClick={advanceDialogue}>
           {dialogueLine === NEIL_INTRO_DIALOGUE.length-1 ? "Begin ▶" : "Continue ▶"}
         </Button>
-        <Button variant="secondary" className="mt-2 w-full font-display font-black uppercase" onClick={onExit}>Exit meeting</Button>
+        <Button variant="secondary" className="boss-retro-button mt-3 w-full" onClick={onExit}>Exit meeting</Button>
       </div>}
       {ended && <div className="absolute inset-0 z-40 flex flex-col bg-background" data-battle-outcome={s.stage}
         style={{ opacity: Math.min(1,(s.t-s.stageAt)/CFG.encounter.outcomeFadeMs) }}>
@@ -844,8 +848,8 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
           <h2 className="pixel-count absolute inset-x-2 top-4 text-center text-4xl">{s.stage === "won" ? CFG.encounter.victoryHeading : CFG.encounter.defeatHeading}</h2>
         </div>
         <div className="flex shrink-0 gap-2 border-t-2 border-border bg-card p-3">
-          {s.stage === "lost" && <Button className="chunky-press flex-1 font-display font-black uppercase" onClick={resetBattle}>Retry ▶</Button>}
-          <Button className="chunky-press flex-1 font-display font-black uppercase" variant={s.stage === "lost" ? "secondary" : "default"} onClick={s.stage === "won" ? onContinue ?? onExit : onExit}>
+          {s.stage === "lost" && <Button className="boss-retro-button flex-1" onClick={resetBattle}>Retry ▶</Button>}
+          <Button className="boss-retro-button flex-1" variant={s.stage === "lost" ? "secondary" : "default"} onClick={s.stage === "won" ? onContinue ?? onExit : onExit}>
             {s.stage === "won" ? "Continue ▶" : "Exit"}
           </Button>
         </div>

@@ -7,6 +7,14 @@ import type { NurseDirection } from "@/components/game/Nurse";
 
 export type Stage = "urgent" | "entering" | "turning" | "dialogue" | "countdown" | "active" | "won" | "lost";
 
+/** The summons waits for the player's Continue tap; elapsed time cannot start entry. */
+export function continueBattleIntroduction(state: Sim): void {
+  if (state.stage !== "urgent") return;
+  state.stage = "entering";
+  state.stageAt = state.t;
+  state.doorAt = state.t;
+}
+
 export type Sim = {
   t: number;
   stage: Stage;

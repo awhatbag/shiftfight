@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { battleOutcome, completeBoss, pendingBoss, unlockAfterLevel } from "./bosses";
-import { createBattleSim } from "./bossBattleState";
+import { continueBattleIntroduction, createBattleSim } from "./bossBattleState";
 import { BOSS_BATTLE_CONFIG } from "@/config/bossBattleConfig";
 
 describe("Neil Stage 4 encounter integration", () => {
+  it("waits at the summons until Continue and does not restart entry on later taps", () => {
+    const state = createBattleSim();
+    state.t = 30000;
+    expect(state.stage).toBe("urgent");
+    continueBattleIntroduction(state);
+    expect(state.stage).toBe("entering");
+    expect(state.stageAt).toBe(30000);
+    state.stage = "active";
+    continueBattleIntroduction(state);
+    expect(state.stage).toBe("active");
+  });
   it("starts normal entry outside combat with full nurse HP and empty ammo", () => {
     const state = createBattleSim();
     expect(state.stage).toBe("urgent");

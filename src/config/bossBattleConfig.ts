@@ -15,7 +15,7 @@
 export const BOSS_BATTLE_CONFIG = {
   /* Stage 4 encounter presentation/navigation; combat values below are unchanged. */
   encounter: {
-    urgentHeading: "URGENT MEETING",
+    urgentHeading: "You've been summoned to an urgent meeting.",
     victoryHeading: "VICTORY!",
     defeatHeading: "DEFEAT!",
     fadeMs: 500,

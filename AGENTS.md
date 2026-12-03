@@ -55,3 +55,5 @@ Pillow hemispheres share one rotating image behind/in front of the nurse; growth
 Neil attacks share a safe corridor and one-shot floor impacts; visual expiry is separate from damage. The bounded runtime never saves or awards rewards.
 
 Neil's existing simulation owns intro/countdown/active/outcome states; a single terminal transition clears combat effects before reporting victory once. Launch/retry share createBattleSim in bossBattleState.ts, not timers or controllers. The existing Neil-first lethal update order breaks ties. Dialogue lives in neilDialogue.ts; encounter presentation/navigation uses bossBattleConfig.ts. Shop continuation respects pendingBoss, while developer progression previews use isolated progress and never invoke saved completion.
+
+The summons advances only on Continue; crying artwork stays mounted with the normal atlas as a loading fallback, and the melee cloud occludes Neil without hiding his sprite to prevent transition gaps.

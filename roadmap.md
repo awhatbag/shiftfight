@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Update Neil's summons with manual Continue and retro dialogue/buttons; 19 focused tests passed, portrait introduction verified and all three goose-to-cry transitions showed no visibility gaps or browser errors.
+
 - [x] Stage 4: connect Neil’s introduction, supplied animated outcomes, complete retry/exit cleanup and existing Shift 10/save progression without changing combat.
 - [x] Verify normal victory persistence with unchanged rewards, actual collision defeat and fresh retry, developer outcomes/save isolation, portrait artwork and 73 focused regression tests. Exit returns to the existing ladder; developer exit returns to Dev Mode.
 
