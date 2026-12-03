@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import arenaArt from "@/assets/boss/neil_arena.jpg.asset.json";
 import victoryOffice from "@/assets/boss/neil_victory_office.png.asset.json";
 import defeatOffice from "@/assets/boss/neil_defeat_office.png.asset.json";
-import sleepArt from "@/assets/boss/neil_sleep_final.png.asset.json";
+import sleepArt from "@/assets/boss/neil_sleep_silhouette.png.asset.json";
 import smugArt from "@/assets/boss/neil_smug_final.png.asset.json";
 import { NEIL_INTRO_DIALOGUE } from "@/game/neilDialogue";
 import { createBattleSim, type Sim } from "@/game/bossBattleState";
