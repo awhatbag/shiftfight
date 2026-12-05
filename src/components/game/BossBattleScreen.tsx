@@ -10,6 +10,7 @@ import { continueBattleIntroduction, createBattleSim, type Sim } from "@/game/bo
 import { ReadyCue } from "./WardOverlays";
 import doorArt from "@/assets/boss/neil_door_strip.png.asset.json";
 import neilArt from "@/assets/boss/neil_10_1_atlas.png.asset.json";
+import neilTalkingMouthArt from "@/assets/boss/neil_talking_mouth.png.asset.json";
 import neilHpArt from "@/assets/boss/neil_hp_bar.png.asset.json";
 import cartArt from "@/assets/boss/nurse_cart.png.asset.json";
 import nurseHpArt from "@/assets/boss/nurse_hp_bar.png.asset.json";
@@ -78,6 +79,9 @@ const NEIL: Atlas = { src: neilArt.url, cols: 6, rows: 18, cellW: 337, cellH: 31
 const NEIL_ROW = { turn: 0, laugh: 1, left: 2, right: 3, raise: 4, throw: 5 } as const;
 /** cell height relative to Neil's body (≈200px), so the layout's bossCellHeight still sizes his body */
 const NEIL_CELL_SCALE = 315 / 200;
+/** Mouth-only patch derived from Neil's supplied resting, raised-arm and laughing expressions. */
+const NEIL_TALKING_MOUTH = { x: 140, y: 136, w: 56, h: 44 } as const;
+const NEIL_MOUTH_FRAMES = [0, 1, 2, 1] as const;
 
 const DOOR = { src: doorArt.url, frames: 5, cellW: 357, cellH: 206 };
 const HP_BARS = {
@@ -526,7 +530,7 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
     col = frameOf(4, CFG.bossFrameMs);
   } else if (phase === 1) {
     col = 5; // facing forward, resting
-    bob = bobOffset;
+    bob = s.stage === "dialogue" ? 0 : bobOffset;
   } else {
     anim = "raise";
     col = 0; // flustered/dishevelled resting pose (their sheets have no turn row)
@@ -540,6 +544,9 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
   const neilW = (neilH * atlas.cellW) / atlas.cellH;
   const neilShakeX = bossEnraged && !crying ? Math.sin(s.t * 0.085) * 3 : 0;
   const neilShakeY = bossEnraged && !crying ? Math.cos(s.t * 0.11) * 1.5 : 0;
+  const neilTalking = s.stage === "dialogue" && phase === 1 && !crying;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mouthFrame = NEIL_MOUTH_FRAMES[reducedMotion ? 1 : Math.floor(s.t / CFG.encounter.dialogueMouthFrameMs) % NEIL_MOUTH_FRAMES.length] ?? 0;
 
   /* ---- door geometry ---- */
   const doorW = L.door.widthFrac * W;
@@ -693,6 +700,24 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
             <div className="h-full w-full" style={{visibility:crying && cryArtReady[phase] ? 'hidden' : 'visible'}}>
               <SheetCell atlas={atlas} col={col} row={row} style={{ width: "100%", height: "100%" }} />
             </div>
+            {neilTalking && <div
+              data-neil-talking-mouth
+              data-mouth-frame={mouthFrame}
+              className="pointer-events-none absolute"
+              style={{
+                left: `${NEIL_TALKING_MOUTH.x / atlas.cellW * 100}%`,
+                top: `${NEIL_TALKING_MOUTH.y / atlas.cellH * 100}%`,
+                width: `${NEIL_TALKING_MOUTH.w / atlas.cellW * 100}%`,
+                height: `${NEIL_TALKING_MOUTH.h / atlas.cellH * 100}%`,
+              }}
+            >
+              <SheetCell
+                atlas={{ src: neilTalkingMouthArt.url, cols: 3, rows: 1, cellW: NEIL_TALKING_MOUTH.w, cellH: NEIL_TALKING_MOUTH.h }}
+                col={mouthFrame}
+                row={0}
+                style={{ width: "100%", height: "100%" }}
+              />
+            </div>}
             {([cryNormal, cryFlustered, cryDishevelled] as const).map((art, index) => {
               const artPhase = (index + 1) as BossPhase;
               return <img key={art.url} src={art.url} alt="" draggable={false}

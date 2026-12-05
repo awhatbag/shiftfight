@@ -24,6 +24,8 @@ export const BOSS_BATTLE_CONFIG = {
     fightCueMs: 700,
     outcomeFadeMs: 500,
     outcomeFrameMs: 240,
+    /** Mouth-only four-step flap: closed → part-open → open → part-open. */
+    dialogueMouthFrameMs: 120,
     // Existing destination: the level ladder. No new level or reward is created.
     postVictory: "ladder",
     exitDestination: "ladder",

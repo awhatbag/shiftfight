@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add Neil's dialogue-only mouth flap using three matching expressions derived from his supplied artwork; normal portrait verification confirmed all frames, a stationary body, removal at countdown and static reduced-motion presentation, with no browser errors and 50 focused tests passed.
+
 - [x] Restyle Neil’s summons and conversation around the red title lettering; keep victory Neil stationary with only supplied mouth and ZZZ animation. Live introduction-to-victory flow verified at 448px, victory at 320px, fixed body and changing detail frames confirmed, no page errors; 16 encounter/progression tests passed.
 
 - [x] Update Neil's summons with manual Continue and retro dialogue/buttons; 19 focused tests passed, portrait introduction verified and all three goose-to-cry transitions showed no visibility gaps or browser errors.
