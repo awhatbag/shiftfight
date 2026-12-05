@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import arenaArt from "@/assets/boss/neil_arena.jpg.asset.json";
 import victoryOffice from "@/assets/boss/neil_victory_office.png.asset.json";
 import defeatOffice from "@/assets/boss/neil_defeat_office.png.asset.json";
-import sleepArt from "@/assets/boss/neil_sleep_silhouette.png.asset.json";
+import sleepArt from "@/assets/boss/neil_sleep_still.png.asset.json";
+import sleepDetailsArt from "@/assets/boss/neil_sleep_details.png.asset.json";
 import smugArt from "@/assets/boss/neil_smug_final.png.asset.json";
 import { NEIL_INTRO_DIALOGUE } from "@/game/neilDialogue";
 import { continueBattleIntroduction, createBattleSim, type Sim } from "@/game/bossBattleState";
@@ -821,13 +822,13 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
 
       {s.stage === "urgent" && <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-[var(--boss-transition-black)] px-6 text-background"
         style={{ opacity: urgentOpacity }} role="dialog" aria-label="Urgent meeting summons">
-        <h1 className="boss-retro-heading max-w-sm text-center text-xl leading-loose">{CFG.encounter.urgentHeading}</h1>
-        <Button className="boss-retro-button w-full max-w-xs" onClick={() => continueBattleIntroduction(s)}>Continue ▶</Button>
+        <h1 className="boss-logo-lettering max-w-sm text-center text-3xl leading-snug">{CFG.encounter.urgentHeading}</h1>
+        <Button className="boss-retro-button boss-meeting-button w-full max-w-xs" onClick={() => continueBattleIntroduction(s)}>Continue ▶</Button>
       </div>}
       {s.stage === "dialogue" && <div className="boss-retro-dialogue absolute inset-x-3 bottom-3 z-50 p-4" role="dialog" aria-label="Neil's urgent meeting">
-        <p className="boss-retro-heading text-xs leading-relaxed text-primary">Neil · Rostering Manager</p>
-        <p className="my-3 font-mono text-base font-bold leading-relaxed">“{NEIL_INTRO_DIALOGUE[dialogueLine]}”</p>
-        <Button className="boss-retro-button w-full" onClick={advanceDialogue}>
+        <p className="boss-logo-lettering text-xl leading-snug">Neil · Rostering Manager</p>
+        <p className="boss-conversation-copy my-4 text-xl leading-relaxed">“{NEIL_INTRO_DIALOGUE[dialogueLine]}”</p>
+        <Button className="boss-retro-button boss-meeting-button w-full" onClick={advanceDialogue}>
           {dialogueLine === NEIL_INTRO_DIALOGUE.length-1 ? "Begin ▶" : "Continue ▶"}
         </Button>
         <Button variant="secondary" className="boss-retro-button mt-3 w-full" onClick={onExit}>Exit meeting</Button>
@@ -838,12 +839,18 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
           <img src={s.stage === "won" ? victoryOffice.url : defeatOffice.url} alt={s.stage === "won" ? "Neil's approved office" : "Neil's rejected office"}
             className="absolute inset-0 h-full w-full object-contain [image-rendering:pixelated]" />
           <div className="absolute inset-0 mx-auto h-full" style={{aspectRatio:String(L.aspect),maxWidth:"100%"}}>
-            <SheetCell atlas={{src:s.stage === "won" ? sleepArt.url : smugArt.url,cols:8,rows:1,
-              cellW:s.stage === "won" ? 293 : 320,cellH:s.stage === "won" ? 314 : 432}}
-              col={Math.floor((s.t-s.stageAt)/CFG.encounter.outcomeFrameMs)%8} row={0}
+            <div data-outcome-neil={s.stage === "won" ? "sleeping" : "smug"}
               style={{position:"absolute",width:`${CFG.encounter.outcomeSprite.width*100}%`,
                 aspectRatio:s.stage === "won" ? "293 / 314" : "320 / 432",left:`${(1-CFG.encounter.outcomeSprite.width)*50}%`,
-                bottom:`${(1-CFG.encounter.outcomeSprite.bottom)*100}%`}} />
+                bottom:`${(1-CFG.encounter.outcomeSprite.bottom)*100}%`}}>
+              <SheetCell atlas={{src:s.stage === "won" ? sleepArt.url : smugArt.url,cols:s.stage === "won" ? 1 : 8,rows:1,
+                cellW:s.stage === "won" ? 293 : 320,cellH:s.stage === "won" ? 314 : 432}}
+                col={s.stage === "won" ? 0 : Math.floor((s.t-s.stageAt)/CFG.encounter.outcomeFrameMs)%8} row={0}
+                style={{position:"absolute",inset:0}} />
+              {s.stage === "won" && <SheetCell atlas={{src:sleepDetailsArt.url,cols:8,rows:1,cellW:293,cellH:314}}
+                col={Math.floor((s.t-s.stageAt)/CFG.encounter.outcomeFrameMs)%8} row={0}
+                style={{position:"absolute",inset:0}} />}
+            </div>
           </div>
           <h2 className="pixel-count absolute inset-x-2 top-4 text-center text-4xl">{s.stage === "won" ? CFG.encounter.victoryHeading : CFG.encounter.defeatHeading}</h2>
         </div>

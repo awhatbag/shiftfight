@@ -57,3 +57,5 @@ Neil attacks share a safe corridor and one-shot floor impacts; visual expiry is 
 Neil's existing simulation owns intro/countdown/active/outcome states; a single terminal transition clears combat effects before reporting victory once. Launch/retry share createBattleSim in bossBattleState.ts, not timers or controllers. The existing Neil-first lethal update order breaks ties. Dialogue lives in neilDialogue.ts; encounter presentation/navigation uses bossBattleConfig.ts. Shop continuation respects pendingBoss, while developer progression previews use isolated progress and never invoke saved completion.
 
 The summons advances only on Continue; crying artwork stays mounted with the normal atlas as a loading fallback, and the melee cloud occludes Neil without hiding his sprite to prevent transition gaps.
+
+Neil's victory presentation layers a fixed supplied sleeping pose with a mouth-and-ZZZ-only atlas driven by the existing outcome clock; this prevents body motion without changing outcomes or defeat animation.

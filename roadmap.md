@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Restyle Neil’s summons and conversation around the red title lettering; keep victory Neil stationary with only supplied mouth and ZZZ animation. Live introduction-to-victory flow verified at 448px, victory at 320px, fixed body and changing detail frames confirmed, no page errors; 16 encounter/progression tests passed.
+
 - [x] Update Neil's summons with manual Continue and retro dialogue/buttons; 19 focused tests passed, portrait introduction verified and all three goose-to-cry transitions showed no visibility gaps or browser errors.
 
 - [x] Stage 4: connect Neil’s introduction, supplied animated outcomes, complete retry/exit cleanup and existing Shift 10/save progression without changing combat.
