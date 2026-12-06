@@ -54,4 +54,16 @@ describe("audio playback recovery", () => {
     music.setMusicEnabled(true);
     expect(FakeAudio.all[0]?.play).toHaveBeenCalledTimes(1);
   });
+  it("cuts and rewinds boss music without a fade into the countdown", async () => {
+    setup();
+    const music = await import("./music");
+    music.playMusic("bossIntro");
+    const track = FakeAudio.all[0];
+    if (!track) throw new Error("boss intro track was not created");
+    track.currentTime = 12;
+    music.cutMusic("bossIntro");
+    expect(track.paused).toBe(true);
+    expect(track.currentTime).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

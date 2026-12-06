@@ -20,8 +20,10 @@ import levelSelectTrack from "@/assets/Level_Select.mp3.asset.json";
 import triage2Track from "@/assets/Pixel_Triage2.mp3.asset.json";
 import clinic2Track from "@/assets/Pixel_Clinic2.mp3.asset.json";
 import shopTrack from "@/assets/level-select-shop.mp3.asset.json";
+import bossIntroTrack from "@/assets/audio/Final_Stage_boss_dialogue.mp3.asset.json";
+import bossBattleTrack from "@/assets/audio/Bloop_neil_boss.mp3.asset.json";
 
-export type MusicKey = "title" | "savePoint" | "ward" | "shop";
+export type MusicKey = "title" | "savePoint" | "ward" | "shop" | "bossIntro" | "bossBattle";
 
 type TrackDef = { url: string; volume: number };
 
@@ -46,6 +48,10 @@ export const MUSIC_TRACKS: Record<MusicKey, TrackDef> = {
   ward: { url: wardTrack.url, volume: 0.4 },
   /** shop screen */
   shop: { url: shopTrack.url, volume: 0.55 },
+  /** boss summons, entrance and pre-battle conversation */
+  bossIntro: { url: bossIntroTrack.url, volume: 0.5 },
+  /** Neil's active battle and its countdown */
+  bossBattle: { url: bossBattleTrack.url, volume: 0.5 },
 };
 
 /** Advance to the next ward song. Call once when a new shift starts. */
@@ -270,6 +276,19 @@ export function resumeMusic(key: MusicKey) {
   if (!p) return;
   p.active = true;
   if (musicOn) startPlayback(key, p);
+}
+
+/** Stop immediately and rewind, for hand-offs that must not overlap. */
+export function cutMusic(key: MusicKey) {
+  const p = players.get(key);
+  if (!p) return;
+  disarmAutoplay(key);
+  p.active = false;
+  p.revision += 1;
+  if (p.fade) clearInterval(p.fade);
+  p.fade = null;
+  p.el.pause();
+  try { p.el.currentTime = 0; } catch { /* media not loaded */ }
 }
 
 /** Fade out quickly and pause. */

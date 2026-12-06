@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Play Final Stage throughout boss introductions and pre-battle dialogue, cut it before the countdown, and play Bloop for Neil's battle with retry/exit cleanup. Portrait browser verification observed the exact hand-off at 3, successful audio loads and no page errors; 20 focused tests passed.
+
 - [x] Add Neil's dialogue-only mouth flap using three matching expressions derived from his supplied artwork; normal portrait verification confirmed all frames, a stationary body, removal at countdown and static reduced-motion presentation, with no browser errors and 50 focused tests passed.
 
 - [x] Restyle Neil’s summons and conversation around the red title lettering; keep victory Neil stationary with only supplied mouth and ZZZ animation. Live introduction-to-victory flow verified at 448px, victory at 320px, fixed body and changing detail frames confirmed, no page errors; 16 encounter/progression tests passed.

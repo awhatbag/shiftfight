@@ -37,6 +37,7 @@ import avocadoArt from "@/assets/avocado1.png.asset.json";
 import gooseArt from "@/assets/boss/goose_special_icon.png.asset.json";
 import pillowArt from "@/assets/pillow1.png.asset.json";
 import { buzz } from "@/lib/sfx";
+import { cutMusic, playMusic } from "@/lib/music";
 import { NeilAttackSprites } from "./NeilAttackSprites";
 import { canStartNeilAttack, chooseNeilAttack, createNeilAttack, liveAttacks, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, type NeilAttackKind } from "@/game/neilAttacks";
 import { activateSpecial, cooldownRemaining } from "@/game/specialCooldowns";
@@ -492,6 +493,28 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
   };
 
   const s = sim.current;
+
+  /* Final Stage owns the whole introduction; Bloop takes over at 3-2-1. */
+  useEffect(() => {
+    const intro = !skipIntro && (s.stage === "urgent" || s.stage === "entering" || s.stage === "turning" || s.stage === "dialogue");
+    const battle = s.stage === "countdown" || s.stage === "active";
+    if (intro) {
+      cutMusic("bossBattle");
+      playMusic("bossIntro");
+    } else if (battle) {
+      cutMusic("bossIntro");
+      playMusic("bossBattle");
+    } else {
+      cutMusic("bossIntro");
+      cutMusic("bossBattle");
+    }
+  }, [s.stage, skipIntro]);
+
+  useEffect(() => () => {
+    cutMusic("bossIntro");
+    cutMusic("bossBattle");
+  }, []);
+
   const crying = bossCrying(s.abilities);
   const H = arenaPx.h || 1;
   const W = arenaPx.w || 1;
