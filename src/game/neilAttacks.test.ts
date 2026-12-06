@@ -4,7 +4,7 @@ import { phaseFor } from "./bosses";
 import { attackDamage, canStartNeilAttack, chooseNeilAttack, createNeilAttack, floorImpactTime, groundOpacity, laneCenters, liveAttacks, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, threatHitsNurse, threatPosition, type NeilAttackKind } from "./neilAttacks";
 
 describe("Stage 3 approved combat rules",()=>{
-  it.each([["pen",1],["clockIn",5],["clockOut",5],["roster",5],["rejected",5],["bed",10]] as const)("%s damage is %i HP",(kind,damage)=>expect(attackDamage(kind)).toBe(damage));
+  it.each([["pen",2],["clockIn",10],["clockOut",10],["roster",10],["rejected",10],["bed",20]] as const)("%s damage is %i HP",(kind,damage)=>expect(attackDamage(kind)).toBe(damage));
   it("invulnerability lasts exactly 1200ms and HP never becomes negative",()=>{
     const hit=takeNurseDamage({hp:6,invulnerableUntil:0},5,100);
     expect(hit).toEqual({hp:1,invulnerableUntil:1300});

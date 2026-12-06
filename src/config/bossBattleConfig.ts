@@ -72,11 +72,11 @@ export const BOSS_BATTLE_CONFIG = {
     nurseProjectile: 1,
     gooseAbility: 10,
     avocadoAbility: 5,
-    pen: 1,
-    roster: 5,
-    clockInOut: 5,
-    rejected: 5,
-    bed: 10,
+    pen: 2,
+    roster: 10,
+    clockInOut: 10,
+    rejected: 10,
+    bed: 20,
   },
   /** after taking damage the nurse can't be hurt again for this long */
   invulnerabilityMs: 1200,
@@ -103,9 +103,9 @@ export const BOSS_BATTLE_CONFIG = {
   /** Brief throw facing duration when stationary */
   nurseThrowPoseMs: 350,
   /** Independent cooldown after pressing each nurse special button (milliseconds). */
-  specialCooldownMs: 5000,
+  specialCooldownMs: 10000,
 
-  /* Battle-local ability effects. Preserve the existing five-second button cooldown;
+  /* Battle-local ability effects. Use the shared button cooldown above;
      unlock/consumption policy is deliberately not invented here. */
   nurseAbilities: {
     // 30% smaller; burst uses this same size. Contact is near Neil's centre, not his outer hitbox.
