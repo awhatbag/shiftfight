@@ -59,3 +59,5 @@ Neil's existing simulation owns intro/countdown/active/outcome states; a single 
 The summons advances only on Continue; crying artwork stays mounted with the normal atlas as a loading fallback, and the melee cloud occludes Neil without hiding his sprite to prevent transition gaps.
 
 Neil's victory presentation layers a fixed supplied sleeping pose with a mouth-and-ZZZ-only atlas driven by the existing outcome clock; this prevents body motion without changing outcomes or defeat animation.
+
+Ability floor tokens are scheduled by pure helpers in src/game/abilityTokens.ts from owned abilities and the shift clock, and reuse the nurse journey and collectible save field; this keeps catastrophe unlocks and token pickups one ownership system. Dev-dropped tokens never save.

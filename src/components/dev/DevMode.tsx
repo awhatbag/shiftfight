@@ -291,6 +291,12 @@ export const DEV_CATEGORIES: Category[] = [
           >
             Trigger random patient event
           </button>
+          <button
+            onClick={() => emitDevCommand("dropAbilityToken")}
+            className="chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-sm font-black uppercase text-secondary-foreground disabled:opacity-50"
+          >
+            Drop ability token (test only, next shift)
+          </button>
           {!ui.info.inShift && (
             <p className="text-[11px] text-muted-foreground">
               Start a shift first — events spawn into the live ward.

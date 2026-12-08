@@ -16,7 +16,7 @@ import { LadderScreen } from "@/components/game/LadderScreen";
 import { BossBattleScreen } from "@/components/game/BossBattleScreen";
 import { bossById, completeBoss, pendingBoss, unlockAfterLevel, type BossProgress } from "@/game/bosses";
 import { BOSS_BATTLE_CONFIG } from "@/config/bossBattleConfig";
-import { collectibleAvailability, normalizeCollectibles, unlockCatastropheCollectible } from "@/game/nurseCollectibles";
+import { collectAbilityToken, collectibleAvailability, normalizeCollectibles, unlockCatastropheCollectible } from "@/game/nurseCollectibles";
 import type { SpecialId } from "@/game/nurseAbilities";
 import { CreditsScreen } from "@/components/game/CreditsScreen";
 import { CharacterScreen } from "@/components/game/CharacterScreen";
@@ -901,6 +901,12 @@ function Game() {
             onCatastropheComplete={(id, source) => {
               if (source === "dev") return;
               const next = unlockCatastropheCollectible(nurseCollectibles, id, source);
+              setNurseCollectibles(next);
+              autoSaveData({ ...currentSaveData(), nurseCollectibles: next });
+            }}
+            ownedAbilities={nurseCollectibles}
+            onCollectAbility={(id) => {
+              const next = collectAbilityToken(nurseCollectibles, id);
               setNurseCollectibles(next);
               autoSaveData({ ...currentSaveData(), nurseCollectibles: next });
             }}

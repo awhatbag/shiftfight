@@ -1,4 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ABILITY_TOKENS, nextTokenDrop } from "@/game/abilityTokens";
+import type { SpecialId } from "@/game/nurseAbilities";
+import { NURSE_COLLECTIBLES } from "@/game/nurseCollectibles";
+import type { FloorAbilityToken } from "./AbilityTokenLayer";
+import { NurseCollectibleImage } from "./NurseCollectibleImage";
 import { cn } from "@/lib/utils";
 import type { BedState } from "./Bed";
 import { pickPatientSprites } from "@/game/patientBeds";
@@ -33,6 +38,7 @@ import {
   playBad,
   playCallBell,
   playGood,
+  playEquip,
   playForwardClick,
   playRoundBells,
   playWhistle,
@@ -148,6 +154,8 @@ export function WardScreen({
   onToggleAutoSave,
   onEnd,
   onCatastropheComplete,
+  ownedAbilities = [],
+  onCollectAbility,
   onSave,
   onQuit,
   jobSecurity = 100,
@@ -174,6 +182,9 @@ export function WardScreen({
   onToggleAutoSave: () => void;
   onEnd: (s: ShiftStats) => void;
   onCatastropheComplete?: (id: string, source: "auto" | "dev") => void;
+  /** abilities already owned; the rest drop as floor tokens from shift 10 */
+  ownedAbilities?: readonly SpecialId[];
+  onCollectAbility?: (id: SpecialId) => void;
   /** save progress locally from the in-shift menu */
   onSave?: () => void;
   /** leave the shift and go back to the title screen */
@@ -272,6 +283,17 @@ export function WardScreen({
   carryingRef.current = carrying;
   const [nurseStanding, setNurseStanding] = useState(false);
   const pillowTarget = useRef<number | null>(null);
+  /* ability tokens: fall onto the floor one by one, the nurse walks over to collect */
+  const [abilityTokens, setAbilityTokens] = useState<FloorAbilityToken[]>([]);
+  const abilityTokensRef = useRef<FloorAbilityToken[]>([]);
+  abilityTokensRef.current = abilityTokens;
+  const tokensDropped = useRef<SpecialId[]>([]);
+  const tokenTarget = useRef<number | null>(null);
+  const tokenUid = useRef(1);
+  const devTokenTurn = useRef(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [flyingToken, setFlyingToken] = useState<{ key: number; id: SpecialId; left: number; top: number; size: number; dx: number; dy: number } | null>(null);
+  const [abilityUnlock, setAbilityUnlock] = useState<{ key: number; id: SpecialId } | null>(null);
   const pillowPending = useRef<number[]>([]);
   const pillowUid = useRef(1);
   const nextPillowComplaintT = useRef(0);
@@ -1039,6 +1061,20 @@ export function WardScreen({
   const selectedEvent = events.find((e) => e.bed === selected);
   const nurseHereBed = atBed;
 
+  /* ---------------- ability tokens ---------------- */
+  useEffect(() => {
+    if (phase !== "play" || avocadoPhase !== null || rate === 0) return;
+    const id = nextTokenDrop(level, ownedAbilities, tokensDropped.current, gameT.current);
+    if (!id) return;
+    tokensDropped.current = [...tokensDropped.current, id];
+    dropAbilityToken(id, false);
+  }, [tick]);
+
+  useEffect(() => onDevCommand("dropAbilityToken", () => {
+    const item = NURSE_COLLECTIBLES[devTokenTurn.current++ % NURSE_COLLECTIBLES.length]!;
+    dropAbilityToken(item.id, true);
+  }), []);
+
   /* ---------------- movement ---------------- */
 
   const walkTo = useCallback(
@@ -1105,8 +1141,9 @@ export function WardScreen({
     stats.current.steps++;
     if (!journey.current.length) {
       setWalking(false);
-      setNurseAction(journeyBed.current === null && pillowTarget.current === null ? "sit" : "idle");
+      setNurseAction(journeyBed.current === null && pillowTarget.current === null && tokenTarget.current === null ? "sit" : "idle");
       if (pillowTarget.current !== null) collectPillow();
+      if (tokenTarget.current !== null) collectFloorToken();
       setAtBed(journeyBed.current);
       journeyBed.current = null;
     }
@@ -1294,8 +1331,7 @@ export function WardScreen({
 
 
   /** a random spot on the walkable network (never inside beds, walls or furniture) */
-  function newPillow(now: number): FloorPillow {
-    let spot: Point = BED_ARRIVAL[0]!;
+  function floorSpot(taken: Point[]): Point {
     for (let tries = 0; tries < 12; tries++) {
       const a = BED_ARRIVAL[Math.floor(Math.random() * BED_ARRIVAL.length)]!;
       const b = BED_ARRIVAL[Math.floor(Math.random() * BED_ARRIVAL.length)]!;
@@ -1304,11 +1340,63 @@ export function WardScreen({
       const p = path[i]!, q = path[i + 1] ?? p, t = Math.random();
       const c = { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
       if (c.y < 0.34 || c.y > 0.95) continue;
-      if (pillowsRef.current.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 0.06)) continue;
-      spot = c;
-      break;
+      if (taken.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 0.06)) continue;
+      return c;
     }
+    return BED_ARRIVAL[0]!;
+  }
+
+  function newPillow(now: number): FloorPillow {
+    const spot = floorSpot(pillowsRef.current);
     return { id: pillowUid.current++, x: spot.x, y: spot.y, born: now, art: Math.floor(Math.random() * PILLOW_SPRITES.length) };
+  }
+
+  function dropAbilityToken(id: SpecialId, dev: boolean) {
+    const spot = floorSpot([...abilityTokensRef.current, ...pillowsRef.current, nurseRef.current]);
+    setAbilityTokens((current) => [...current, { uid: tokenUid.current++, id, x: spot.x, y: spot.y, born: gameT.current, dev }]);
+    playPillowPop();
+  }
+
+  function tapAbilityToken(uid: number) {
+    if (rate === 0) return;
+    primeAudio();
+    const token = abilityTokensRef.current.find((t) => t.uid === uid);
+    if (!token) return;
+    buzz(10);
+    setSelected(null);
+    pillowTarget.current = null;
+    walkTo({ x: token.x, y: token.y }, null);
+    tokenTarget.current = uid;
+    if (!journey.current.length) collectFloorToken();
+  }
+
+  /** the nurse has reached the token: bank it now, then fly it to the points tally */
+  function collectFloorToken() {
+    const uid = tokenTarget.current;
+    tokenTarget.current = null;
+    setNurseStanding(true);
+    const token = abilityTokensRef.current.find((t) => t.uid === uid);
+    if (!token) return;
+    const root = rootRef.current?.getBoundingClientRect();
+    const from = rootRef.current?.querySelector(`[data-ability-token-coin="${token.uid}"]`)?.getBoundingClientRect();
+    const to = rootRef.current?.querySelector("[data-points-target]")?.getBoundingClientRect();
+    setAbilityTokens((current) => current.filter((t) => t.uid !== token.uid));
+    if (!token.dev) onCollectAbility?.(token.id);
+    playEquip();
+    const key = token.uid;
+    const reveal = () => {
+      setFlyingToken((current) => (current?.key === key ? null : current));
+      setAbilityUnlock({ key, id: token.id });
+      playGood();
+      buzz([20, 60, 20]);
+      window.setTimeout(() => setAbilityUnlock((current) => (current?.key === key ? null : current)), ABILITY_TOKENS.unlockMs);
+    };
+    if (!root || !from || !to) { reveal(); return; }
+    setFlyingToken({
+      key, id: token.id, left: from.left - root.left, top: from.top - root.top, size: from.width,
+      dx: to.left + to.width / 2 - (from.left + from.width / 2), dy: to.top + to.height / 2 - (from.top + from.height / 2),
+    });
+    window.setTimeout(reveal, ABILITY_TOKENS.flyMs);
   }
 
   function clearPillows() {
@@ -1346,6 +1434,7 @@ export function WardScreen({
     if (!p) return;
     buzz(10);
     setSelected(null);
+    tokenTarget.current = null;
     walkTo({ x: p.x, y: p.y }, null);
     pillowTarget.current = id;
     if (!journey.current.length) collectPillow();
@@ -1354,6 +1443,7 @@ export function WardScreen({
   function tapBed(bed: number) {
     if (rate === 0 || beds[bed]?.locked) return;
     pillowTarget.current = null;
+    tokenTarget.current = null;
     primeAudio();
     buzz(10);
     if (tutStep === 1) setTutStep(2);
@@ -1369,6 +1459,7 @@ export function WardScreen({
     if (rate === 0) return;
     setSelected(null);
     pillowTarget.current = null;
+    tokenTarget.current = null;
     walkTo(STATION, null);
   }
 
@@ -1552,11 +1643,17 @@ export function WardScreen({
 
   return (
     <div
+      ref={rootRef}
       className={cn(
         "relative flex h-full w-full flex-col bg-background",
         (manualPause || settingsOpen) && "game-frozen",
       )}
     >
+      {flyingToken && (
+        <div key={flyingToken.key} data-ability-token-flying={flyingToken.id} className="ability-token-fly pointer-events-none absolute z-[95]" style={{ left: flyingToken.left, top: flyingToken.top, width: flyingToken.size, height: flyingToken.size, animationDuration: `${ABILITY_TOKENS.flyMs}ms`, "--fly-x": `${flyingToken.dx}px`, "--fly-y": `${flyingToken.dy}px` } as CSSProperties}>
+          <NurseCollectibleImage id={flyingToken.id} className="h-full w-full" />
+        </div>
+      )}
       <WardHud
         secondsLeft={secondsLeft}
         shiftLeft={shiftLeft}
@@ -1616,6 +1713,9 @@ export function WardScreen({
         pillows={pillows}
         carryingPillow={carrying}
         nurseStanding={nurseStanding}
+        abilityTokens={abilityTokens.filter((t) => t.dev || !ownedAbilities.includes(t.id))}
+        onTapAbilityToken={tapAbilityToken}
+        tokensPaused={rate === 0}
         onTapPillow={catastrophe.id === "pillow-shortage" && avocadoPhase === "active" ? tapPillow : undefined}
         onShoo={() => { const w = gooseWorld.current; const wasShooing = w?.geese.find(g => g.id === blockedGoose)?.shooBy; if (w && blockedGoose !== null && shooGoose(w, blockedGoose, "nurse")) { if (!wasShooing) playGooseShoo(); setNurseAction("interact"); } }}
       />
@@ -1641,6 +1741,15 @@ export function WardScreen({
           </div>
         )}
         {rewardCallout && <RewardCalloutOverlay callout={rewardCallout} />}
+        {abilityUnlock && (
+          <div className="pointer-events-none absolute inset-x-2 top-[28%] z-40 flex justify-center" role="status">
+            <div key={abilityUnlock.key} className="boss-retro-dialogue flex animate-[banner-in_0.35s_cubic-bezier(0.34,1.56,0.64,1)] flex-col items-center px-5 py-3 text-center">
+              <NurseCollectibleImage id={abilityUnlock.id} className="h-16 w-16" />
+              <p className="boss-logo-lettering mt-2 text-3xl leading-none">Skill unlocked!</p>
+              <p className="boss-conversation-copy mt-1 text-sm uppercase">{NURSE_COLLECTIBLES.find((item) => item.id === abilityUnlock.id)?.name}</p>
+            </div>
+          </div>
+        )}
 
 
         {briefing && (

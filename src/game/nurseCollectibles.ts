@@ -19,3 +19,7 @@ export function unlockCatastropheCollectible(owned: readonly SpecialId[], catast
 export function collectibleAvailability(owned: readonly SpecialId[]): AbilityAvailability {
   return { avocado: owned.includes('avocado'), goose: owned.includes('goose'), pillow: owned.includes('pillow') };
 }
+/** A floor token the nurse walked to and picked up mid-shift. */
+export function collectAbilityToken(owned: readonly SpecialId[], id: SpecialId): SpecialId[] {
+  return normalizeCollectibles([...owned, id]);
+}
