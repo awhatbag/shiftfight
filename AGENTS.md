@@ -62,4 +62,4 @@ Neil's victory presentation layers a fixed supplied sleeping pose with a mouth-a
 
 Ability floor tokens are scheduled by pure helpers in src/game/abilityTokens.ts from owned abilities and the shift clock, and reuse the nurse journey and collectible save field; this keeps catastrophe unlocks and token pickups one ownership system. Dev-dropped tokens never save.
 
-Nurse customisation is a CSS-only punch-clock station (punch-* utilities in src/styles.css) over the existing character model; its stamp only delays the unchanged onConfirm, so the route still owns clock-in and shop return.
+Nurse customisation is a CSS-only punch-clock screen (punch-* utilities in src/styles.css); its stamp only delays the unchanged onConfirm, so the route still owns navigation.
