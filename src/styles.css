@@ -1015,3 +1015,188 @@
 @media (prefers-reduced-motion: reduce) {
   .ability-token-spin, .ability-token-fly { animation: none; }
 }
+
+/* ---------- Staff entrance punch clock (nurse customisation) ---------- */
+:root {
+  --punch-wall: oklch(0.8 0.045 185);
+  --punch-wall-line: oklch(0.72 0.05 190);
+  --punch-skirting: oklch(0.42 0.05 215);
+  --punch-ink: oklch(0.22 0.03 250);
+  --punch-card: oklch(0.93 0.055 88);
+  --punch-card-edge: oklch(0.74 0.07 78);
+  --punch-card-rule: oklch(0.72 0.06 235);
+  --punch-stamp: oklch(0.55 0.22 25);
+  --punch-led-bg: oklch(0.2 0.04 150);
+  --punch-led: oklch(0.86 0.24 145);
+  --punch-led-dim: oklch(0.34 0.07 150);
+  --punch-steel: oklch(0.8 0.015 240);
+  --punch-steel-dark: oklch(0.56 0.02 240);
+  --punch-mirror: oklch(0.9 0.04 215);
+  --punch-mirror-deep: oklch(0.78 0.06 220);
+  --punch-wood: oklch(0.5 0.07 55);
+  --punch-wood-dark: oklch(0.36 0.06 50);
+}
+@utility punch-wall {
+  background-color: var(--punch-wall);
+  background-image:
+    linear-gradient(var(--punch-wall-line) 2px, transparent 2px),
+    linear-gradient(90deg, var(--punch-wall-line) 2px, transparent 2px);
+  background-size: 32px 32px;
+  color: var(--punch-ink);
+}
+@utility punch-recorder {
+  background: var(--training-plastic);
+  border: 3px solid var(--punch-ink);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 3px 0 var(--training-plastic-highlight),
+    inset 0 -5px 0 var(--training-plastic-edge),
+    0 4px 0 var(--punch-ink);
+}
+@utility punch-plate {
+  background: var(--punch-steel);
+  color: var(--punch-ink);
+  border: 2px solid var(--punch-ink);
+  border-radius: 3px;
+  box-shadow: inset 0 2px 0 oklch(1 0 0 / 0.6), inset 0 -2px 0 var(--punch-steel-dark);
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  letter-spacing: 0.02em;
+}
+@utility punch-led {
+  background: var(--punch-led-bg);
+  color: var(--punch-led);
+  border: 3px solid var(--punch-ink);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--punch-led-dim), inset 0 0 12px oklch(0 0 0 / 0.6);
+  font-family: ui-monospace, "Courier New", monospace;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 6px var(--punch-led);
+}
+@utility punch-mirror {
+  position: relative;
+  overflow: hidden;
+  border: 4px solid var(--punch-wood);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--punch-wood-dark), 0 4px 0 var(--punch-ink);
+  background:
+    linear-gradient(115deg, transparent 0 30%, oklch(1 0 0 / 0.45) 30% 36%, transparent 36% 44%, oklch(1 0 0 / 0.3) 44% 47%, transparent 47%),
+    linear-gradient(var(--punch-mirror), var(--punch-mirror-deep));
+}
+@utility punch-card {
+  position: relative;
+  background-color: var(--punch-card);
+  background-image: repeating-linear-gradient(transparent 0 27px, color-mix(in oklab, var(--punch-card-rule) 35%, transparent) 27px 28px);
+  color: var(--punch-ink);
+  border: 2px solid var(--punch-card-edge);
+  border-radius: 4px 4px 10px 10px;
+  box-shadow: 0 4px 0 var(--punch-card-edge), 0 8px 14px -6px oklch(0 0 0 / 0.45);
+  font-family: "Courier New", ui-monospace, monospace;
+}
+@utility punch-card-head {
+  color: var(--punch-stamp);
+  border-bottom: 2px solid var(--punch-stamp);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+@utility punch-line {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px dashed var(--punch-ink);
+  border-radius: 0;
+  color: var(--punch-ink);
+  font-family: "Courier New", ui-monospace, monospace;
+  font-weight: 900;
+  text-transform: uppercase;
+  &:focus { outline: 2px solid var(--punch-stamp); outline-offset: 2px; }
+  &::placeholder { color: color-mix(in oklab, var(--punch-ink) 40%, transparent); }
+}
+@utility punch-check {
+  border: 2px solid var(--punch-ink);
+  border-radius: 3px;
+  background: oklch(1 0 0 / 0.45);
+  font-weight: 900;
+}
+@utility punch-check-on {
+  background: var(--punch-ink);
+  color: var(--punch-card);
+  box-shadow: inset 0 0 0 2px var(--punch-stamp);
+}
+@utility punch-stamp {
+  color: var(--punch-stamp);
+  border: 3px double var(--punch-stamp);
+  border-radius: 4px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  transform: rotate(-9deg);
+  mix-blend-mode: multiply;
+  animation: punch-stamp-in 0.32s steps(4) both;
+}
+@keyframes punch-stamp-in {
+  from { transform: rotate(-9deg) scale(2.4); opacity: 0; }
+  to { transform: rotate(-9deg) scale(1); opacity: 0.9; }
+}
+@utility punch-rack {
+  background: var(--punch-steel);
+  border: 3px solid var(--punch-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 3px 0 oklch(1 0 0 / 0.55), 0 4px 0 var(--punch-ink);
+}
+@utility punch-shelf {
+  background: color-mix(in oklab, var(--punch-steel) 60%, white);
+  border: 2px solid var(--punch-steel-dark);
+  border-bottom: 5px solid var(--punch-steel-dark);
+  border-radius: 3px;
+}
+@utility punch-tag {
+  display: inline-block;
+  background: var(--punch-card);
+  color: var(--punch-ink);
+  border: 2px solid var(--punch-ink);
+  border-radius: 2px;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+@utility punch-swatch {
+  border: 2px solid var(--punch-ink);
+  border-radius: 4px;
+  box-shadow: inset 0 -3px 0 oklch(0 0 0 / 0.18), inset 0 2px 0 oklch(1 0 0 / 0.4);
+  color: var(--punch-ink);
+  background: var(--punch-card);
+  font-weight: 900;
+}
+@utility punch-swatch-on {
+  outline: 3px solid var(--punch-stamp);
+  outline-offset: 1px;
+  transform: translateY(-2px);
+}
+@utility punch-key {
+  background: var(--training-key);
+  color: var(--punch-ink);
+  border: 3px solid var(--punch-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 2px 0 var(--training-plastic-highlight), inset 0 -4px 0 var(--training-key-shadow), 0 3px 0 var(--punch-ink);
+  &:active { transform: translateY(3px); box-shadow: inset 0 2px 0 var(--training-key-shadow); }
+}
+@utility punch-lever {
+  background: var(--punch-stamp);
+  color: oklch(0.99 0.01 25);
+  border: 4px solid var(--punch-ink);
+  border-radius: 8px;
+  box-shadow: inset 0 4px 0 oklch(0.75 0.16 25), inset 0 -7px 0 oklch(0.4 0.17 25), 0 6px 0 var(--punch-ink);
+  text-shadow: 2px 2px 0 var(--punch-ink);
+  &:active { transform: translateY(6px); box-shadow: inset 0 4px 0 oklch(0.4 0.17 25); }
+}
+@utility punch-lever-down {
+  transform: translateY(6px);
+  box-shadow: inset 0 4px 0 oklch(0.4 0.17 25);
+}
+@utility punch-footer {
+  background: linear-gradient(transparent, var(--punch-skirting) 28%);
+}
+.punch-colon { animation: punch-blink 1s steps(1) infinite; }
+@keyframes punch-blink { 50% { opacity: 0.15; } }
+@media (prefers-reduced-motion: reduce) {
+  .punch-colon, .punch-stamp { animation: none; }
+}

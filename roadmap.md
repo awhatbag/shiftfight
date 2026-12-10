@@ -87,3 +87,4 @@
 - [x] Boss 10.1: nurse trolley bottom-left, tap to restock, bounces while refilling
 - [x] Neil 10.1: supplied empty/refilled left supply grid, cut-out projectiles and manual Dev Mode nurse throw/refill controls; seven tests passed and live mobile/desktop refill, throw, empty lockout and repeat refill checked; automatic throwing timing deferred as requested.
 - [x] Shift 10+: missing ability tokens fall one by one, bounce and spin; nurse walks to collect, token flies to points, red "Skill unlocked!" pop-up.
+- [x] Nurse customisation restyled as a single-scroll punch-clock / timecard station (wall recorder, staff mirror, attendance card, locker rack, punch lever with stamp).

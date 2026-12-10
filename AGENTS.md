@@ -61,3 +61,5 @@ The summons advances only on Continue; crying artwork stays mounted with the nor
 Neil's victory presentation layers a fixed supplied sleeping pose with a mouth-and-ZZZ-only atlas driven by the existing outcome clock; this prevents body motion without changing outcomes or defeat animation.
 
 Ability floor tokens are scheduled by pure helpers in src/game/abilityTokens.ts from owned abilities and the shift clock, and reuse the nurse journey and collectible save field; this keeps catastrophe unlocks and token pickups one ownership system. Dev-dropped tokens never save.
+
+The nurse customisation screen is a CSS-only punch-clock station (punch-* utilities and tokens in src/styles.css) around the existing character model and preview sprite; its confirm stamp is a short presentation delay before the unchanged onConfirm, so clock-in and shop-return flows stay owned by the route.
