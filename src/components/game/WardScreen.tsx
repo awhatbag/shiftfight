@@ -1,3 +1,4 @@
+import { useLater } from "@/hooks/use-later";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ABILITY_TOKENS, nextTokenDrop } from "@/game/abilityTokens";
 import type { SpecialId } from "@/game/nurseAbilities";
@@ -45,7 +46,7 @@ import {
   primeAudio,
   playPillowPop, playGooseHonk, playGooseArrival, playGooseAttack, playGooseShoo, playGooseExit, stopGooseHonks,
 } from "@/lib/sfx";
-import { isMusicOn, nextWardSong, pauseMusic, playMusic, resumeMusic, setMusicEnabled, stopMusic, subscribeMusic, toggleMusic } from "@/lib/music";
+import { isMusicOn, nextWardSong, pauseMusic, playMusic, resumeMusic, stopMusic, subscribeMusic, toggleMusic } from "@/lib/music";
 import {
   EVENTS,
   shuffledPatientNames,
@@ -149,6 +150,7 @@ export function WardScreen({
   soundOn,
   hapticsOn,
   onToggleSound,
+  onToggleAllAudio,
   onToggleHaptics,
   autoSaveOn,
   onToggleAutoSave,
@@ -177,6 +179,7 @@ export function WardScreen({
   soundOn: boolean;
   hapticsOn: boolean;
   onToggleSound: () => void;
+  onToggleAllAudio: () => void;
   onToggleHaptics: () => void;
   autoSaveOn: boolean;
   onToggleAutoSave: () => void;
@@ -201,6 +204,7 @@ export function WardScreen({
   /** combined gear / bed-upgrade / staff effects for this shift */
   mods?: Effects;
 }) {
+  const later = useLater();
   const story = shiftTitle(level);
   const [musicOn, setMusicOnState] = useState(isMusicOn);
   useEffect(() => {
@@ -491,14 +495,18 @@ export function WardScreen({
   const say = useCallback((title: string, sub: string, good: boolean) => {
     const id = bannerId.current++;
     setBanner({ id, title, sub, good });
-    window.setTimeout(() => setBanner((b) => (b && b.id === id ? null : b)), 1500);
-  }, []);
+    later(() => setBanner((b) => (b && b.id === id ? null : b)), 1500);
+  }, [later]);
 
   const celebrate = useCallback((title: string, kind: RewardCallout["kind"]) => {
     const id = rewardCalloutId.current++;
     setRewardCallout({ id, title, kind });
-    window.setTimeout(() => setRewardCallout((current) => current?.id === id ? null : current), 1150);
-  }, []);
+    later(() => setRewardCallout((current) => current?.id === id ? null : current), 1150);
+  }, [later]);
+
+  /** one countdown rule for every patient call, ordinary or catastrophe */
+  const callTtl = (def: Parameters<typeof urgencyOf>[0], heat: number) =>
+    def.ttl * ttlMult(upgrades) * mods.ttlMult * URGENCY_META[urgencyOf(def)].mult * cfg.timeMult * (1 - heat * 0.18);
 
   /* Catastrophe timers live outside React effect cleanup so that a phase
      change can never cancel the timer that ends the phase. */
@@ -530,13 +538,7 @@ export function WardScreen({
       bed,
       def,
       born: gameT.current,
-      ttl:
-        def.ttl *
-        ttlMult(upgrades) *
-        mods.ttlMult *
-        u.mult *
-        cfg.timeMult *
-        (1 - heat * 0.18),
+      ttl: callTtl(def, heat),
       scores: isGooseEvent(def) ? Object.fromEntries(Object.keys(def.options).map((key, index) => [key, key === def.correct ? 1 : index === 1 ? 0.5 : 0])) : rollOutcomes(def),
       actionOrder: shuffledActions(def),
     };
@@ -938,13 +940,7 @@ export function WardScreen({
         born: gameT.current,
         scores: rollOutcomes(def),
         actionOrder: shuffledActions(def),
-        ttl:
-          def.ttl *
-          ttlMult(upgrades) *
-          mods.ttlMult *
-          u.mult *
-          cfg.timeMult *
-          (1 - heat * 0.18),
+        ttl: callTtl(def, heat),
       };
       // every new patient call rings the bell
       playCallBell();
@@ -1013,7 +1009,7 @@ export function WardScreen({
       playCallBell();
       buzz(30);
       say(DON_LINES.arrive, DON_LINES.arriveSub, false);
-      window.setTimeout(() => setDon((d) => (d ? { line: pickDonQuip("idle", donUsed.current) } : d)), 2600);
+      later(() => setDon((d) => (d ? { line: pickDonQuip("idle", donUsed.current) } : d)), 2600);
     }, delay);
     const t2 = window.setTimeout(() => {
       leaveDon();
@@ -1283,7 +1279,7 @@ export function WardScreen({
           if (isGooseEvent(target.def) && avocadoPhaseRef.current === "active") avocadoTally.current.best++;
           setStability((s) => Math.min(100, s + 2));
           setStaffFlash(key);
-          window.setTimeout(() => setStaffFlash((s) => (s === key ? null : s)), 900);
+          later(() => setStaffFlash((s) => (s === key ? null : s)), 900);
           say("TEAMWORK", `${b.line} +${gain}`, true);
           force((n) => n + 1);
         }
@@ -1389,14 +1385,14 @@ export function WardScreen({
       setAbilityUnlock({ key, id: token.id });
       playGood();
       buzz([20, 60, 20]);
-      window.setTimeout(() => setAbilityUnlock((current) => (current?.key === key ? null : current)), ABILITY_TOKENS.unlockMs);
+      later(() => setAbilityUnlock((current) => (current?.key === key ? null : current)), ABILITY_TOKENS.unlockMs);
     };
     if (!root || !from || !to) { reveal(); return; }
     setFlyingToken({
       key, id: token.id, left: from.left - root.left, top: from.top - root.top, size: from.width,
       dx: to.left + to.width / 2 - (from.left + from.width / 2), dy: to.top + to.height / 2 - (from.top + from.height / 2),
     });
-    window.setTimeout(reveal, ABILITY_TOKENS.flyMs);
+    later(reveal, ABILITY_TOKENS.flyMs);
   }
 
   function clearPillows() {
@@ -1478,7 +1474,7 @@ export function WardScreen({
       carryingRef.current = null;
     }
     setNurseAction(action === "ASSESS" ? "check" : "interact");
-    window.setTimeout(() => setNurseAction("idle"), 620);
+    later(() => setNurseAction("idle"), 620);
     if (tutStep >= 0) {
       setTutStep(-1);
       onTutorialDone?.();
@@ -1503,7 +1499,7 @@ export function WardScreen({
       }
     }
     setFlash((f) => ({ ...f, [ev.bed]: correct ? "good" : "bad" }));
-    window.setTimeout(() => setFlash((f) => ({ ...f, [ev.bed]: null })), 500);
+    later(() => setFlash((f) => ({ ...f, [ev.bed]: null })), 500);
 
     stats.current.handled++;
     counters.current.patients++;
@@ -1589,7 +1585,7 @@ export function WardScreen({
       }
     }
     checkObjectives();
-    window.setTimeout(() => {
+    later(() => {
       if (journey.current.length) return; // player already sent her elsewhere
       walkTo(STATION, null, true);
     }, 350);
@@ -1627,7 +1623,7 @@ export function WardScreen({
       donSay("good");
     }
     setMini(null);
-    window.setTimeout(checkObjectives, 1600);
+    later(checkObjectives, 1600);
   }
 
 
@@ -1774,11 +1770,7 @@ export function WardScreen({
             musicOn={musicOn}
             hapticsOn={hapticsOn}
             autoSaveOn={autoSaveOn}
-            onToggleAll={() => {
-              const next = !(soundOn && musicOn);
-              if (soundOn !== next) onToggleSound();
-              setMusicEnabled(next);
-            }}
+            onToggleAll={onToggleAllAudio}
             onToggleSound={onToggleSound}
             onToggleMusic={toggleMusic}
             onToggleHaptics={onToggleHaptics}

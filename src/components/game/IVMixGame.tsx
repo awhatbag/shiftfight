@@ -1,3 +1,4 @@
+import { useLater } from "@/hooks/use-later";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { playBad, playGood, playPop } from "@/lib/sfx";
@@ -17,6 +18,7 @@ type Props = {
  * Motion sensors are used when available, swiping always works.
  */
 export function IVMixGame({ level, paused, onDone }: Props) {
+  const later = useLater();
   const tolerance = Math.max(0.05, 0.14 - level * 0.008); // fraction of width
   const shakeNeeded = 100;
   const totalMs = 18000 + Math.min(6000, level * 300);
@@ -96,11 +98,11 @@ export function IVMixGame({ level, paused, onDone }: Props) {
     if (success) {
       playGood();
       const base = Math.round(80 + level * 6 + timeRef.current * 160 - missRef.current * 10);
-      setTimeout(() => onDone(Math.max(20, base), missRef.current === 0 && timeRef.current > 0.4), 1100);
+      later(() => onDone(Math.max(20, base), missRef.current === 0 && timeRef.current > 0.4), 1100);
     } else {
       playBad();
       const progress = stageRef.current === "shake" ? 0.5 + (mixRef.current / shakeNeeded) * 0.4 : 0.2;
-      setTimeout(() => onDone(Math.max(10, Math.round(progress * 70)), false), 600);
+      later(() => onDone(Math.max(10, Math.round(progress * 70)), false), 600);
     }
   }
 
@@ -126,12 +128,12 @@ export function IVMixGame({ level, paused, onDone }: Props) {
     if (d <= tolerance) {
       playPop();
       setStage("insert");
-      setTimeout(() => setStage("shake"), 900);
+      later(() => setStage("shake"), 900);
     } else {
       missRef.current++;
       setMisses(missRef.current);
       setNudge(true);
-      setTimeout(() => setNudge(false), 350);
+      later(() => setNudge(false), 350);
     }
   }
 

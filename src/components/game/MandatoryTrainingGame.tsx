@@ -1,3 +1,4 @@
+import { useLater } from "@/hooks/use-later";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { playBad, playGood, playPop } from "@/lib/sfx";
@@ -228,6 +229,7 @@ function formatTime(ms: number) {
 }
 
 export function MandatoryTrainingGame({ level, paused, onDone }: MiniGameProps) {
+  const later = useLater();
   const slides = useMemo(() => buildTraining(level), [level]);
   const totalMs = 12500 + slides.length * 1150;
   const [index, setIndex] = useState(0);
@@ -263,7 +265,7 @@ export function MandatoryTrainingGame({ level, paused, onDone }: MiniGameProps) 
     const progress = index / slides.length;
     if (!success) {
       playBad();
-      window.setTimeout(() => onDone(Math.max(10, Math.round(progress * 55)), false), 650);
+      later(() => onDone(Math.max(10, Math.round(progress * 55)), false), 650);
       return;
     }
 
@@ -274,7 +276,7 @@ export function MandatoryTrainingGame({ level, paused, onDone }: MiniGameProps) 
     );
     setComplete(true);
     playGood();
-    window.setTimeout(
+    later(
       () => onDone(score, mistakesRef.current === 0 && remaining > 0.35),
       1100,
     );
@@ -288,7 +290,7 @@ export function MandatoryTrainingGame({ level, paused, onDone }: MiniGameProps) 
       return;
     }
     setChanging(true);
-    window.setTimeout(() => {
+    later(() => {
       setIndex((current) => current + 1);
       setWrongChoice(null);
       setChanging(false);
@@ -307,7 +309,7 @@ export function MandatoryTrainingGame({ level, paused, onDone }: MiniGameProps) 
     elapsedRef.current = Math.min(totalMs, elapsedRef.current + 900);
     setElapsed(elapsedRef.current);
     setWrongChoice(label);
-    window.setTimeout(() => setWrongChoice(null), 320);
+    later(() => setWrongChoice(null), 320);
   }
 
   const slide = slides[index];

@@ -1,3 +1,4 @@
+import { useLater } from "@/hooks/use-later";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { playBad, playGood, playPop, playVomit } from "@/lib/sfx";
@@ -17,6 +18,7 @@ type Sparkle = { id: number; x: number; y: number; d: number };
 
 /** Wipe-the-vomit bonus round: the screen gets splashed, you swipe it clean. */
 export function VomitGame({ level, paused, onDone }: Props) {
+  const later = useLater();
   const blobs = Math.min(26, 10 + Math.floor(level * 1.6));
   const totalMs = 14000 + blobs * 500;
 
@@ -166,10 +168,10 @@ export function VomitGame({ level, paused, onDone }: Props) {
       playGood();
       burstSparkles();
       const base = Math.round(70 + blobs * 8 + timeRef.current * 160);
-      setTimeout(() => onDone(base, timeRef.current > 0.4), 1200);
+      later(() => onDone(base, timeRef.current > 0.4), 1200);
     } else {
       playBad();
-      setTimeout(() => onDone(Math.max(10, Math.round(pctRef.current * 70)), false), 700);
+      later(() => onDone(Math.max(10, Math.round(pctRef.current * 70)), false), 700);
     }
   }
 

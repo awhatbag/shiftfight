@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "viewport",
         content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
       },
-      { title: "Shift Happens" },
+      { title: "Shift Fight!" },
       { name: "description", content: "A fast, tappy hospital ward arcade game." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

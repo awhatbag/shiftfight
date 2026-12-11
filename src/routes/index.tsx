@@ -610,22 +610,16 @@ function Game() {
       ? advanceSchedule(catastropheSchedule, occurred)
       : catastropheSchedule;
     setCatastropheSchedule(nextSchedule);
+    /* one snapshot shape for every save; only the values this shift just changed are overridden */
     autoSaveData({
+      ...currentSaveData(),
       points: nextPoints,
       xp: nextXp,
       level: nextLevel,
-      upgrades,
-      bedCount,
-      staff,
       jobSecurity: r.after,
-      gear,
-      equippedGear,
-      bedUpgrades,
       highestLevel: nextHighest,
       wardProgress: nextWardProgress,
       bossProgress: nextBossProgress,
-      nurseCollectibles,
-      character,
       catastropheSchedule: nextSchedule,
     });
     setPhase("summary");
@@ -766,10 +760,16 @@ function Game() {
     }
   }
 
-  function play() {
-    const pending = pendingBoss(level, bossProgress);
+  /**
+   * Continue (no argument) goes through any waiting boss first; a shift picked
+   * on the ladder launches that exact shift, since the ladder owns its own gate.
+   */
+  function play(picked?: number) {
+    const target = picked ?? level;
+    const pending = picked === undefined ? pendingBoss(level, bossProgress, MAX_LEVEL) : undefined;
     if (pending) { setBossRun({ id: pending.id, dev: false }); setPhase("boss"); return; }
-    setScheduledCatastropheId(pickCatastrophe(catastropheSchedule, level));
+    if (picked !== undefined) setLevel(picked);
+    setScheduledCatastropheId(pickCatastrophe(catastropheSchedule, target));
     setRunKey((k) => k + 1);
     setShiftPatientNames(shuffledPatientNames(MAX_BEDS));
     setFreshUnlocks([]);
@@ -783,7 +783,7 @@ function Game() {
       <div className="relative flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-background shadow-2xl">
         <AdBanner />
         {phase !== "dev" && phase !== "shift" && phase !== "boss" && (
-          <TopBar phase={phase} level={level} nextBoss={pendingBoss(level, bossProgress)} onBack={handleBack} onMenu={() => setMenuOpen(true)} onContinue={play} />
+          <TopBar phase={phase} level={level} nextBoss={pendingBoss(level, bossProgress, MAX_LEVEL)} onBack={handleBack} onMenu={() => setMenuOpen(true)} onContinue={() => play()} />
         )}
         <div className="relative flex-1 overflow-hidden">
 
@@ -847,8 +847,7 @@ function Game() {
             }}
             onPick={(l) => {
               if (devBossPreview) { setDevBossPreview(false); setPhase("dev"); return; }
-              setLevel(l);
-              play();
+              play(l);
             }}
             onBack={() => { setPhase(devBossPreview ? "dev" : "intro"); setDevBossPreview(false); }}
           />
@@ -894,6 +893,7 @@ function Game() {
             soundOn={soundOn}
             hapticsOn={hapticsOn}
             onToggleSound={toggleSound}
+            onToggleAllAudio={toggleAllAudio}
             onToggleHaptics={toggleHaptics}
             autoSaveOn={autoSaveOn}
             onToggleAutoSave={toggleAutoSave}

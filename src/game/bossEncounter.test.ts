@@ -52,6 +52,13 @@ describe("Neil Stage 4 encounter integration", () => {
     expect(pendingBoss(11, progress)?.stage).toBe("10.1");
     expect(pendingBoss(10, progress)).toBeUndefined();
   });
+  it("offers 10.1 after clearing the last playable shift, where the level cannot advance", () => {
+    const progress = unlockAfterLevel({}, 10);
+    expect(pendingBoss(10, progress, 10)?.stage).toBe("10.1");
+    expect(pendingBoss(9, progress, 10)).toBeUndefined();
+    expect(pendingBoss(10, {}, 10)).toBeUndefined();
+    expect(pendingBoss(10, completeBoss(progress, "neil", false), 10)).toBeUndefined();
+  });
   it("does not offer Neil before Shift 10 is completed", () => {
     expect(pendingBoss(11, unlockAfterLevel({}, 9))).toBeUndefined();
   });

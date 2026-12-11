@@ -1,3 +1,4 @@
+import { useLater } from "@/hooks/use-later";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { playBad, playGood, playPop } from "@/lib/sfx";
@@ -14,6 +15,7 @@ type Props = {
  * Higher levels: the stream whips left/right faster and the bottle shrinks.
  */
 export function WeeGame({ level, paused, onDone }: Props) {
+  const later = useLater();
   // Bottle mouth shrinks from a generous 22% of arena width to ~9% by level 10.
   const bottleW = Math.max(9, 22 - level * 1.4);
   // Stream travels faster left/right as level rises.
@@ -100,11 +102,11 @@ export function WeeGame({ level, paused, onDone }: Props) {
       setWon(true);
       playGood();
       const base = Math.round(70 + level * 6 + timeRef.current * 170);
-      setTimeout(() => onDone(base, timeRef.current > 0.4), 1100);
+      later(() => onDone(base, timeRef.current > 0.4), 1100);
     } else {
       playBad();
       const pct = fillRef.current / target;
-      setTimeout(() => onDone(Math.max(10, Math.round(pct * 70)), false), 600);
+      later(() => onDone(Math.max(10, Math.round(pct * 70)), false), 600);
     }
   }
 

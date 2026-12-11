@@ -63,3 +63,5 @@ Neil's victory presentation layers a fixed supplied sleeping pose with a mouth-a
 Ability floor tokens are scheduled by pure helpers in src/game/abilityTokens.ts from owned abilities and the shift clock, and reuse the nurse journey and collectible save field; this keeps catastrophe unlocks and token pickups one ownership system. Dev-dropped tokens never save.
 
 Nurse customisation is a CSS-only punch-clock screen (punch-* utilities in src/styles.css); its stamp only delays the unchanged onConfirm, so the route still owns navigation.
+
+Delayed one-shot UI timers in mini-games and WardScreen use useLater (src/hooks/use-later.ts) so a closed screen cannot report a late result; play(picked) launches a ladder-chosen shift directly while Continue checks pendingBoss with the last playable level, and end-of-shift saves spread currentSaveData so new save fields are never dropped.

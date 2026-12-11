@@ -64,9 +64,18 @@ export function battleOutcome(bossHp: number, nurseHp: number): "won" | "lost" |
   return null;
 }
 
-/** Route the existing shop continuation through an unlocked, undefeated boss gate. */
-export function pendingBoss(level: number, p: BossProgress): BossDef | undefined {
-  return BOSSES.find(b => level > b.afterLevel && bossUnlocked(b, p) && !bossDefeated(b, p));
+/**
+ * Route the existing shop continuation through an unlocked, undefeated boss gate.
+ * Pass `lastLevel` (the final playable shift) so a boss that follows it is still
+ * offered when the level cannot advance any further.
+ */
+export function pendingBoss(level: number, p: BossProgress, lastLevel?: number): BossDef | undefined {
+  return BOSSES.find(
+    (b) =>
+      (level > b.afterLevel || (lastLevel !== undefined && b.afterLevel >= lastLevel && level >= lastLevel)) &&
+      bossUnlocked(b, p) &&
+      !bossDefeated(b, p),
+  );
 }
 
 /** Developer outcome previews must not mutate even the in-memory progression. */

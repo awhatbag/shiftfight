@@ -1,3 +1,4 @@
+import { useLater } from "@/hooks/use-later";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { playBad, playGood, playPop } from "@/lib/sfx";
@@ -24,6 +25,7 @@ function stitchPoints(stitch: Stitch) {
  * point. Straying off the path costs accuracy but never instantly fails.
  */
 export function SutureGame({ level, paused, onDone }: Props) {
+  const later = useLater();
   const count = Math.min(7, 3 + Math.floor(level / 2));
   const bandTol = Math.max(0.035, 0.09 - level * 0.006); // vertical tolerance
   const totalMs = 15000 + count * 2600;
@@ -90,14 +92,14 @@ export function SutureGame({ level, paused, onDone }: Props) {
       const base = Math.round(
         70 + count * 14 + timeRef.current * 170 - strayRef.current * 6,
       );
-      setTimeout(
+      later(
         () => onDone(Math.max(20, base), strayRef.current === 0 && timeRef.current > 0.35),
         1100,
       );
     } else {
       playBad();
       const p = idxRef.current / count;
-      setTimeout(() => onDone(Math.max(10, Math.round(p * 70)), false), 600);
+      later(() => onDone(Math.max(10, Math.round(p * 70)), false), 600);
     }
   }
 
@@ -148,7 +150,7 @@ export function SutureGame({ level, paused, onDone }: Props) {
         cleanRef.current = false;
         strayRef.current++;
         setWarn(true);
-        setTimeout(() => setWarn(false), 300);
+        later(() => setWarn(false), 300);
       }
     }
     const reachedEnd = target.fromLeft ? p.x >= path.endX : p.x <= path.endX;
@@ -166,7 +168,7 @@ export function SutureGame({ level, paused, onDone }: Props) {
     setStitches((s) => s.map((st, k) => (k === i ? { ...st, done: true, good } : st)));
     setIdx(i + 1);
     good ? playGood() : playPop();
-    if (i + 1 >= count) setTimeout(() => finish(true), 250);
+    if (i + 1 >= count) later(() => finish(true), 250);
   }
 
   function onUp() {

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Audit fixes: Neil offered from the Shop after Shift 10, ladder picks launch the chosen shift, shared All-sound switch, auto-cancelled mini-game/ward timers, one call-countdown rule, ten unused images removed. 140 tests passed; fast-forwarded Shift 10 → Shop → Neil summons verified with no page errors. Unused template UI files left in place.
+
 - [x] Double Neil's blue-button cooldowns to ten seconds and offensive attack damage; 52 focused tests passed, portrait battle confirmed reactivation at 10.1 seconds and actual Clock Out collision reduced nurse HP from 100 to 90, with no page errors. Other combat rules unchanged.
 
 - [x] Play Final Stage throughout boss introductions and pre-battle dialogue, cut it before the countdown, and play Bloop for Neil's battle with retry/exit cleanup. Portrait browser verification observed the exact hand-off at 3, successful audio loads and no page errors; 20 focused tests passed.

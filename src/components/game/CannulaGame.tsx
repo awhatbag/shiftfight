@@ -1,3 +1,4 @@
+import { useLater } from "@/hooks/use-later";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { playBad, playGood, playPop } from "@/lib/sfx";
@@ -208,6 +209,7 @@ async function rasterise(svg: string, w: number, h: number): Promise<HTMLCanvasE
 }
 
 export function CannulaGame({ level, paused, onDone }: Props) {
+  const later = useLater();
   /* the shared How to Play card now replaces this game's own intro */
   const [intro, setIntro] = useState(false);
   const [round, setRound] = useState(0);
@@ -314,7 +316,7 @@ export function CannulaGame({ level, paused, onDone }: Props) {
     if (artery) {
       playBad();
       setHit({ x: p, label: "ARTERY! ABORT!", good: false });
-      setTimeout(() => next(0), 1100);
+      later(() => next(0), 1100);
       return;
     }
     const vein = bandsRef.current
@@ -330,11 +332,11 @@ export function CannulaGame({ level, paused, onDone }: Props) {
         label: acc > 0.65 ? "PERFECT VEIN!" : "FLASHBACK!",
         good: true,
       });
-      setTimeout(() => next(pts), 900);
+      later(() => next(pts), 900);
     } else {
       playPop();
       setHit({ x: p, label: "OW. TISSUED.", good: false });
-      setTimeout(() => next(5), 900);
+      later(() => next(5), 900);
     }
   }
 

@@ -1,3 +1,4 @@
+import { useLater } from "@/hooks/use-later";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { FICTIONAL_MEDS } from "@/game/config";
@@ -13,6 +14,7 @@ type Props = {
 type Flying = { id: number; name: string; from: { x: number; y: number } };
 
 export function MedMatchGame({ level, paused, onDone }: Props) {
+  const later = useLater();
   // difficulty: more orders + more choices as level rises
   const orders = Math.min(6, 2 + Math.floor(level / 2));
   const choices = Math.min(8, Math.max(4, orders + 2 + Math.floor(level / 3)));
@@ -75,18 +77,18 @@ export function MedMatchGame({ level, paused, onDone }: Props) {
         ...f,
         { id, name, from: { x: box.left + box.width / 2 - cx, y: box.top + box.height / 2 - cy } },
       ]);
-      setTimeout(() => {
+      later(() => {
         setFlying((f) => f.filter((x) => x.id !== id));
         setJiggle((j) => j + 1);
       }, 550);
       const next = step + 1;
       setStep(next);
-      if (next >= round.order.length) setTimeout(() => finish(true), 1000);
+      if (next >= round.order.length) later(() => finish(true), 1000);
     } else {
       playBad();
       setWrong((w) => w + 1);
       setBad(name);
-      setTimeout(() => setBad(null), 320);
+      later(() => setBad(null), 320);
     }
   }
 
