@@ -1222,3 +1222,37 @@
 .pixel-wipe[data-pixel-wipe="reveal"] .pixel-wipe-block { animation-name: pixel-wipe-out; }
 @keyframes pixel-wipe-in { from { transform: scale(0); } to { transform: scale(1.06); } }
 @keyframes pixel-wipe-out { from { transform: scale(1.06); } to { transform: scale(0); } }
+
+/* Supplied bonus pager: a chunky arrival, flashing LCD words and red beacon. */
+.pager-alert {
+  animation: pager-arrive 380ms steps(7, end) both;
+}
+.pager-words {
+  animation: pager-words-flash 520ms steps(1, end) infinite;
+}
+.pager-light {
+  --pager-light-glow: oklch(0.62 0.24 27 / 0.85);
+  filter: brightness(1.65) drop-shadow(0 0 9px var(--pager-light-glow));
+  animation: pager-light-flash 520ms steps(1, end) infinite;
+}
+@keyframes pager-arrive {
+  0% { transform: translateY(125%); }
+  68% { transform: translateY(-3%); }
+  78% { transform: translate(0, 0); }
+  84% { transform: translate(-2%, 0); }
+  90% { transform: translate(2%, 0); }
+  96% { transform: translate(-1%, 0); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes pager-words-flash {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes pager-light-flash {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pager-alert, .pager-words, .pager-light { animation: none; }
+  .pager-words, .pager-light { opacity: 1; }
+}

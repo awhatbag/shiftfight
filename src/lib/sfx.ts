@@ -115,6 +115,14 @@ export function playPop() {
   tone(520, 0, 0.09, 0.05);
 }
 
+/** Two pairs of piercing, pocket-pager beeps with a matching double buzz. */
+export function playPager() {
+  for (const [at, frequency] of [[0, 1760], [0.2, 1760], [0.56, 1976], [0.76, 1976]] as const) {
+    tone(frequency, at, 0.095, 0.035, "square");
+  }
+  buzz([45, 60, 45]);
+}
+
 /** Comedic splatter: a wet, gurgling noise burst. */
 export function playVomit() {
   if (!soundOn) return;

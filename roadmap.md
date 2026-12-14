@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add the supplied flashing pager before every ward bonus game's How to Play card, with synth beep, haptics and the existing slide-up game entrance; live phone-sized checks confirmed on/off layers, double vibration, instructions and mini-game launch, with 139 tests passing and no browser errors.
+
 - [x] Audit fixes: Neil offered from the Shop after Shift 10, ladder picks launch the chosen shift, shared All-sound switch, auto-cancelled mini-game/ward timers, one call-countdown rule, ten unused images removed. 139 tests passed; fast-forwarded Shift 10 → Shop → Neil summons verified with no page errors. Unused template UI files left in place.
 
 - [x] Double Neil's blue-button cooldowns to ten seconds and offensive attack damage; 52 focused tests passed, portrait battle confirmed reactivation at 10.1 seconds and actual Clock Out collision reduced nurse HP from 100 to 90, with no page errors. Other combat rules unchanged.

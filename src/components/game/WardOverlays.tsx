@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { MusicVolumeSlider } from "./MusicVolumeSlider";
+import { PagerAlert } from "./PagerAlert";
 import donWorriedAsset from "@/assets/DON_worried.png.asset.json";
 import donHappyAsset from "@/assets/DON_happy.png.asset.json";
 import donDisappointedAsset from "@/assets/DON_avocado_neutral.png.asset.json";
@@ -43,6 +45,8 @@ export function TutorialOverlay({ step, onNext }: { step: 0 | 2; onNext: () => v
 }
 
 export function MiniOfferOverlay({ offer, onSkip, onStart }: { offer: { kind: string; bonus: number; lvl: number }; onSkip: () => void; onStart: () => void }) {
+  const [showPager, setShowPager] = useState(true);
+  if (showPager) return <PagerAlert onDone={() => setShowPager(false)} />;
   return <MiniGameIntro game={miniGameByKey(offer.kind)} reward={offer.bonus} onSkip={onSkip} onStart={onStart} className="pointer-events-auto z-50" />;
 }
 
