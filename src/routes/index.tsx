@@ -5,6 +5,7 @@ import { commonArtwork, bossArtwork } from "@/lib/gameArtwork";
 import { advanceSchedule, newSchedule, normalizeSchedule, pickCatastrophe, type CatastropheSchedule } from "@/game/catastrophes";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { PixelWipe, usePixelWipe } from "@/components/game/PixelWipe";
 import { WardScreen, type ShiftStats } from "@/components/game/WardScreen";
 import { AdBanner } from "@/components/game/AdBanner";
 import { SummaryScreen } from "@/components/game/SummaryScreen";
@@ -286,6 +287,7 @@ function TopBar({
 
 function Game() {
   const [phase, setPhase] = useState<Phase>("intro");
+  const wipe = usePixelWipe();
   const [characterReturn, setCharacterReturn] = useState<"play" | "shop">("play");
   // Screen music: character customisation gets its own track; the shop track
   // starts on the summary (right after the end-of-shift whistle) and keeps
@@ -523,7 +525,7 @@ function Game() {
     setSlotPicker(null);
     setMenuOpen(false);
     /* resuming always drops the player on the level ladder */
-    setPhase("ladder");
+    goPhase("ladder");
     setSaveNote(`“${slot.name}” loaded ✓`);
     window.setTimeout(() => setSaveNote(""), 2500);
   }
@@ -551,7 +553,7 @@ function Game() {
   ]);
   const staffBonus = mods.payBonus;
 
-  function endShift(s: ShiftStats) {
+  function endShiftNow(s: ShiftStats) {
     setLast(s);
     const nextPoints = points + s.points;
     const nextXp = xp + Math.round(s.xp * mods.xpMult);
@@ -684,12 +686,12 @@ function Game() {
       setCharacter(next);
       writeCharacter(next);
     },
-    openLadder: () => setPhase("ladder"),
+    openLadder: () => goPhase("ladder"),
     launchBoss: (id: string, skipIntro = true) => {
       setBossRun({ id, dev: true, skipIntro });
-      setPhase("boss");
+      goPhase("boss");
     },
-    previewBossProgression: () => { setDevBossPreview(true); setPhase("ladder"); },
+    previewBossProgression: () => { setDevBossPreview(true); goPhase("ladder"); },
     resetSave: () => {
       try {
         window.localStorage.removeItem(SAVE_KEY);
@@ -739,23 +741,23 @@ function Game() {
     }
     switch (phase) {
       case "ladder":
-        setPhase("intro");
+        goPhase("intro");
         break;
       case "summary":
-        setPhase("intro");
+        goPhase("intro");
         break;
       case "shop":
-        setPhase(last && lastReward ? "summary" : "intro");
+        goPhase(last && lastReward ? "summary" : "intro");
         break;
       case "fired":
-        setPhase("intro");
+        goPhase("intro");
         break;
       case "character":
         if (characterReturn === "shop") {
           setCharacterReturn("play");
           writeCharacter(character);
-          setPhase("shop");
-        } else setPhase("intro");
+          goPhase("shop");
+        } else goPhase("intro");
         break;
     }
   }
@@ -764,7 +766,7 @@ function Game() {
    * Continue (no argument) goes through any waiting boss first; a shift picked
    * on the ladder launches that exact shift, since the ladder owns its own gate.
    */
-  function play(picked?: number) {
+  function playNow(picked?: number) {
     const target = picked ?? level;
     const pending = picked === undefined ? pendingBoss(level, bossProgress, MAX_LEVEL) : undefined;
     if (pending) { setBossRun({ id: pending.id, dev: false }); setPhase("boss"); return; }
@@ -775,6 +777,13 @@ function Game() {
     setFreshUnlocks([]);
     setPhase("shift");
   }
+
+  /* Arcade pixel wipe: each screen change runs unchanged while the blocks hide it. */
+  const transitions = useRef({ playNow, endShiftNow });
+  transitions.current = { playNow, endShiftNow };
+  const goPhase = (next: Phase) => wipe.run(() => setPhase(next));
+  const play = (picked?: number) => wipe.run(() => transitions.current.playNow(picked));
+  const endShift = (s: ShiftStats) => wipe.run(() => transitions.current.endShiftNow(s));
 
 
 
@@ -795,7 +804,7 @@ function Game() {
             onToggleAllAudio={toggleAllAudio}
             onToggleHaptics={toggleHaptics}
             saveNote={saveNote}
-            onPlay={() => (hasSave ? setClockInPrompt(true) : setPhase("character"))}
+            onPlay={() => (hasSave ? setClockInPrompt(true) : goPhase("character"))}
             onMenu={() => setMenuOpen(true)}
           />
         )}
@@ -810,19 +819,19 @@ function Game() {
               writeCharacter(next);
               if (characterReturn === "shop") {
                 setCharacterReturn("play");
-                setPhase("shop");
+                goPhase("shop");
               } else play();
             }}
           />
         )}
-        {phase === "dev" && <DevMode api={devApi} onClose={() => setPhase("intro")} />}
+        {phase === "dev" && <DevMode api={devApi} onClose={() => goPhase("intro")} />}
         {pinOpen && (
           <DevPinPrompt
             pin={DEV_PIN}
             onCancel={() => setPinOpen(false)}
             onUnlock={() => {
               setPinOpen(false);
-              setPhase("dev");
+              goPhase("dev");
             }}
           />
         )}
@@ -843,13 +852,13 @@ function Game() {
             onPickBoss={(id) => {
               setBossRun({ id, dev: devBossPreview, skipIntro: false });
               setDevBossPreview(false);
-              setPhase("boss");
+              goPhase("boss");
             }}
             onPick={(l) => {
-              if (devBossPreview) { setDevBossPreview(false); setPhase("dev"); return; }
+              if (devBossPreview) { setDevBossPreview(false); goPhase("dev"); return; }
               play(l);
             }}
-            onBack={() => { setPhase(devBossPreview ? "dev" : "intro"); setDevBossPreview(false); }}
+            onBack={() => { goPhase(devBossPreview ? "dev" : "intro"); setDevBossPreview(false); }}
           />
         )}
         {phase === "boss" && bossRun && (() => {
@@ -864,8 +873,8 @@ function Game() {
               dev={bossRun.dev}
               skipIntro={bossRun.skipIntro ?? false}
               {...(!bossRun.dev ? { abilityAvailability: collectibleAvailability(nurseCollectibles) } : {})}
-              onExit={() => setPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.exitDestination)}
-              onContinue={() => setPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.postVictory)}
+              onExit={() => goPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.exitDestination)}
+              onContinue={() => goPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.postVictory)}
               onVictory={() => {
                 const next = completeBoss(bossProgress, bossRun.id, bossRun.dev);
                 if (next === bossProgress) return;
@@ -911,7 +920,7 @@ function Game() {
               autoSaveData({ ...currentSaveData(), nurseCollectibles: next });
             }}
             onSave={saveProgress}
-            onQuit={() => setPhase("intro")}
+            onQuit={() => goPhase("intro")}
             jobSecurity={jobSecurity}
             totalXp={xp}
             tutorial={!tutorialDone}
@@ -928,7 +937,7 @@ function Game() {
               totalXp={xp}
               review={review}
               reward={lastReward}
-              onNext={() => setPhase(review?.fired ? "fired" : "shop")}
+              onNext={() => goPhase(review?.fired ? "fired" : "shop")}
             />
           </SummaryErrorBoundary>
         )}
@@ -938,7 +947,7 @@ function Game() {
             onContinue={() => {
               setJobSecurity(JOB_SECURITY_REHIRE);
               setReview((r) => (r ? { ...r, fired: false, after: JOB_SECURITY_REHIRE } : r));
-              setPhase("shop");
+              goPhase("shop");
             }}
           />
         )}
@@ -993,10 +1002,10 @@ function Game() {
             }}
             onSave={saveProgress}
             saveNote={saveNote}
-            onBack={() => setPhase("summary")}
+            onBack={() => goPhase("summary")}
             onCustomise={() => {
               setCharacterReturn("shop");
-              setPhase("character");
+              goPhase("character");
             }}
           />
           </GameErrorBoundary>
@@ -1058,7 +1067,7 @@ function Game() {
                 onClick={() => {
                   loadProgress();
                   setMenuOpen(false);
-                  setPhase("intro");
+                  goPhase("intro");
                 }}
                 className="chunky chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-base font-black uppercase text-secondary-foreground"
               >
@@ -1068,7 +1077,7 @@ function Game() {
             <button
               onClick={() => {
                 setMenuOpen(false);
-                setPhase("ladder");
+                goPhase("ladder");
               }}
               className="chunky chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-base font-black uppercase text-secondary-foreground"
             >
@@ -1096,7 +1105,7 @@ function Game() {
               <button
                 onClick={() => {
                   setMenuOpen(false);
-                  setPhase("intro");
+                  goPhase("intro");
                 }}
                 className="chunky chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-base font-black uppercase text-secondary-foreground"
               >
@@ -1150,7 +1159,7 @@ function Game() {
             <button
               onClick={() => {
                 setClockInPrompt(false);
-                setPhase("character");
+                goPhase("character");
               }}
               className="chunky chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-sm font-black uppercase text-secondary-foreground"
             >
@@ -1174,6 +1183,7 @@ function Game() {
             onClose={() => setSlotPicker(null)}
           />
         )}
+        <PixelWipe stage={wipe.stage} />
       </div>
     </main>
   );

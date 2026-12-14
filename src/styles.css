@@ -1200,3 +1200,25 @@
 @media (prefers-reduced-motion: reduce) {
   .punch-colon, .punch-stamp { animation: none; }
 }
+
+/* Arcade pixel wipe between screens: chunky stepped blocks, no easing. */
+.pixel-wipe {
+  --pixel-wipe-ink: oklch(0.14 0.03 265);
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: none;
+}
+.pixel-wipe-block {
+  background: var(--pixel-wipe-ink);
+  animation-duration: var(--pixel-wipe-block-ms, 90ms);
+  animation-timing-function: steps(3, end);
+  animation-fill-mode: both;
+}
+.pixel-wipe[data-pixel-wipe="cover"] .pixel-wipe-block { animation-name: pixel-wipe-in; }
+.pixel-wipe[data-pixel-wipe="reveal"] .pixel-wipe-block { animation-name: pixel-wipe-out; }
+@keyframes pixel-wipe-in { from { transform: scale(0); } to { transform: scale(1.06); } }
+@keyframes pixel-wipe-out { from { transform: scale(1.06); } to { transform: scale(0); } }
