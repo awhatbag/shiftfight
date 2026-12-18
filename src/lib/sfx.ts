@@ -9,9 +9,11 @@ import { AudioPool, clampAudioVolume } from "./audioGuards";
 
 const voices = new AudioPool(24);
 const samples = new AudioPool(8);
+const neilVoice = new AudioPool(1);
 const sampleByUrl = new Map<string, () => void>();
 
 export function stopAllSounds() {
+  neilVoice.clear();
   voices.clear();
   samples.clear();
 }
@@ -121,6 +123,53 @@ export function playPager() {
     tone(frequency, at, 0.095, 0.035, "square");
   }
   buzz([45, 60, 45]);
+}
+
+/** A brief nasal arcade mutter, punctuated by an indignant humph.
+ * The caller owns cancellation when dialogue advances or closes. */
+export function playNeilDialogue(emphatic = false): () => void {
+  neilVoice.clear();
+  if (!soundOn) return () => {};
+  const c = audio();
+  if (!c) return () => {};
+  const nodes: AudioNode[] = [];
+  const oscillators: OscillatorNode[] = [];
+  const release = neilVoice.add(() => {
+    for (const osc of oscillators) {
+      osc.onended = null;
+      try { osc.stop(); } catch { /* already stopped */ }
+    }
+    for (const node of nodes) node.disconnect();
+  });
+  try {
+    const filter = c.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = emphatic ? 950 : 720;
+    filter.Q.value = 3;
+    filter.connect(c.destination);
+    nodes.push(filter);
+    const syllables = [124, 112, 132, 116, emphatic ? 210 : 172];
+    syllables.forEach((frequency, index) => {
+      const humph = index === syllables.length - 1;
+      const at = c.currentTime + index * 0.12;
+      const duration = humph ? 0.23 : 0.085;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      oscillators.push(osc);
+      nodes.push(osc, gain);
+      osc.type = humph ? "triangle" : "sawtooth";
+      osc.frequency.setValueAtTime(frequency, at);
+      osc.frequency.exponentialRampToValueAtTime(humph ? 82 : frequency * 0.78, at + duration);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(emphatic ? 0.095 : 0.065, at + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+      osc.connect(gain).connect(filter);
+      if (humph) osc.onended = release;
+      osc.start(at);
+      osc.stop(at + duration + 0.015);
+    });
+  } catch { release(); /* audio must never interrupt the meeting */ }
+  return release;
 }
 
 /** Comedic splatter: a wet, gurgling noise burst. */

@@ -36,7 +36,7 @@ import specialButtonArt from "@/assets/boss/nurse_special_button.png.asset.json"
 import avocadoArt from "@/assets/avocado1.png.asset.json";
 import gooseArt from "@/assets/boss/goose_special_icon.png.asset.json";
 import pillowArt from "@/assets/pillow1.png.asset.json";
-import { buzz } from "@/lib/sfx";
+import { buzz, playNeilDialogue } from "@/lib/sfx";
 import { cutMusic, playMusic } from "@/lib/music";
 import { NeilAttackSprites } from "./NeilAttackSprites";
 import { canStartNeilAttack, chooseNeilAttack, createNeilAttack, liveAttacks, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, type NeilAttackKind } from "@/game/neilAttacks";
@@ -493,6 +493,12 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
   };
 
   const s = sim.current;
+
+  useEffect(() => {
+    if (s.stage !== "dialogue") return;
+    const line = NEIL_INTRO_DIALOGUE[dialogueLine] ?? "";
+    return playNeilDialogue(line.includes("YEARS") || line === line.toUpperCase());
+  }, [s.stage, dialogueLine]);
 
   /* Final Stage owns the whole introduction; Bloop takes over at 3-2-1. */
   useEffect(() => {
