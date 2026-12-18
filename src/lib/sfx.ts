@@ -144,11 +144,11 @@ export function playNeilDialogue(emphatic = false): () => void {
   try {
     const filter = c.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.value = emphatic ? 950 : 720;
+    filter.frequency.value = emphatic ? 1800 : 1500;
     filter.Q.value = 3;
     filter.connect(c.destination);
     nodes.push(filter);
-    const syllables = [124, 112, 132, 116, emphatic ? 210 : 172];
+    const syllables = [248, 224, 264, 232, emphatic ? 420 : 344];
     syllables.forEach((frequency, index) => {
       const humph = index === syllables.length - 1;
       const at = c.currentTime + index * 0.12;
@@ -159,9 +159,9 @@ export function playNeilDialogue(emphatic = false): () => void {
       nodes.push(osc, gain);
       osc.type = humph ? "triangle" : "sawtooth";
       osc.frequency.setValueAtTime(frequency, at);
-      osc.frequency.exponentialRampToValueAtTime(humph ? 82 : frequency * 0.78, at + duration);
+      osc.frequency.exponentialRampToValueAtTime(humph ? 164 : frequency * 0.78, at + duration);
       gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(emphatic ? 0.095 : 0.065, at + 0.012);
+      gain.gain.exponentialRampToValueAtTime(emphatic ? 0.18 : 0.14, at + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
       osc.connect(gain).connect(filter);
       if (humph) osc.onended = release;

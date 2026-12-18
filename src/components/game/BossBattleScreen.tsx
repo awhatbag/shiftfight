@@ -37,6 +37,7 @@ import avocadoArt from "@/assets/avocado1.png.asset.json";
 import gooseArt from "@/assets/boss/goose_special_icon.png.asset.json";
 import pillowArt from "@/assets/pillow1.png.asset.json";
 import { buzz, playNeilDialogue } from "@/lib/sfx";
+import { NeilVoicePreview } from "@/components/game/NeilVoicePreview";
 import { cutMusic, playMusic } from "@/lib/music";
 import { NeilAttackSprites } from "./NeilAttackSprites";
 import { canStartNeilAttack, chooseNeilAttack, createNeilAttack, liveAttacks, NEIL_ATTACK_NAMES, stepNeilAttacks, takeNurseDamage, type NeilAttackKind } from "@/game/neilAttacks";
@@ -927,6 +928,7 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
           <DevBtn onClick={() => setBossHp((h) => Math.max(0, h - 10))}>-10</DevBtn>
           <DevBtn onClick={() => setBossHp((h) => Math.min(CFG.bossMaxHp, h + 10))}>+10</DevBtn>
           <DevBtn onClick={() => (sim.current.laughUntil = sim.current.t + CFG.bossLaughMs)}>Laugh</DevBtn>
+          <NeilVoicePreview className="chunky-press rounded border border-border bg-background px-2 py-1 font-display text-[10px] font-black uppercase" />
           <DevBtn
             onClick={() => {
               sim.current.poseAnim = "throw";

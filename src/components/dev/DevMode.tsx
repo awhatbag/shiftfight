@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { MINI_GAMES } from "@/game/minigames";
 import { MiniGameIntro } from "@/components/game/MiniGameIntro";
+import { NeilVoicePreview } from "@/components/game/NeilVoicePreview";
 import { emitDevCommand, subscribeDevInfo, type DevInfo } from "@/game/dev";
 import { MAX_BEDS, MAX_LEVEL, STAFF, UPGRADE_INFO, type Upgrades } from "@/game/config";
 import { DON_MOOD_META, moodFor, securityBand } from "@/game/don";
@@ -699,9 +700,11 @@ export const DEV_CATEGORIES: Category[] = [
             <Chip onClick={() => api.launchBoss(b.id)}>Launch test battle</Chip>
             <Chip onClick={() => api.launchBoss(b.id, false)}>Launch with intro</Chip>
             <Chip onClick={api.previewBossProgression}>Shift 10 → 10.1 preview</Chip>
+            <NeilVoicePreview className="chunky-press rounded-xl border-2 border-border bg-card px-3 py-2 font-display text-sm font-black uppercase" />
           </Row>
         ))}
         <Placeholder text="Test battles show phase and HP controls and never change saved progress or unlocks." />
+        <p className="text-xs text-muted-foreground">Test Voice plays Neil's grumbles and humph. Sound effects must be on.</p>
       </div>
     ),
   },
