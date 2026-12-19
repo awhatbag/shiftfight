@@ -65,3 +65,5 @@ Ability floor tokens are scheduled by pure helpers in src/game/abilityTokens.ts 
 Nurse customisation is CSS-only (punch-* utilities); its stamp only delays the unchanged onConfirm, so the route owns navigation.
 
 Screen changes run inside usePixelWipe (PixelWipe.tsx), which queues jobs and never drops them; error recovery stays instant.
+
+Gold standard nurse recolouring uses one layer image per supplied mask (mask in alpha, artwork shading in grey) blended in Nurse.tsx; shop shoe artwork is keyed by the equipped shoe gear item, so cosmetics never own footwear.

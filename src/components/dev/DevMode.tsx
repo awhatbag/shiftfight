@@ -8,7 +8,7 @@ import { emitDevCommand, subscribeDevInfo, type DevInfo } from "@/game/dev";
 import { MAX_BEDS, MAX_LEVEL, STAFF, UPGRADE_INFO, type Upgrades } from "@/game/config";
 import { DON_MOOD_META, moodFor, securityBand } from "@/game/don";
 import { JobSecurityBar } from "@/components/game/JobSecurityBar";
-import { GEAR_CATEGORIES, GEAR_ITEMS, type Effects } from "@/game/gear";
+import { equippedShoe, GEAR_CATEGORIES, GEAR_ITEMS, type Effects } from "@/game/gear";
 import { BED_UPGRADES } from "@/game/bedUpgrades";
 import { SHIFT_TITLES, shiftTitle } from "@/game/shifts";
 import { WARDS, wardLadder } from "@/game/wards";
@@ -141,7 +141,7 @@ function NurseSection({ api }: { api: DevApi }) {
     <div className="space-y-3">
       <Row label="Gold standard sprite">
         <div className="grid h-44 place-items-center rounded-2xl border-2 border-border bg-secondary/60">
-          <Nurse character={c} variant="preview" className="h-40" />
+          <Nurse character={c} variant="preview" shoes={equippedShoe(api.equippedGear)} className="h-40" />
         </div>
       </Row>
 

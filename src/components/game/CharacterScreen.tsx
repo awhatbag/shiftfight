@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   COSMETIC_SLOTS,
   HAIR_COLORS,
+  HAIR_TIP_COLORS,
   HAIRSTYLES,
   PPE_STYLES,
   PRESENTATIONS,
   randomCharacter,
   SCRUB_STYLES,
-  SHOE_STYLES,
   SKIN_TONES,
+  TIPS_PRESENTATION,
   type CosmeticOption,
   type CosmeticSlot,
   type PlayerCharacter,
@@ -61,11 +62,14 @@ export function CharacterScreen({
   onChange,
   onConfirm,
   confirmLabel,
+  shoes,
 }: {
   character: PlayerCharacter;
   onChange: (c: PlayerCharacter) => void;
   onConfirm: (c: PlayerCharacter) => void;
   confirmLabel?: string | undefined;
+  /** equipped shop shoe — shoes are changed in the shop, not here */
+  shoes?: string | undefined;
 }) {
   const [showLocked, setShowLocked] = useState(false);
   const [punched, setPunched] = useState(false);
@@ -124,7 +128,7 @@ export function CharacterScreen({
             <span className="punch-tag absolute left-1.5 top-1.5 px-1.5 py-0.5 text-[9px] uppercase">
               Staff mirror
             </span>
-            <Nurse character={character} variant="preview" className="h-28 min-[400px]:h-36" />
+            <Nurse character={character} variant="preview" shoes={shoes} className="h-28 min-[400px]:h-36" />
           </div>
         </div>
 
@@ -194,12 +198,12 @@ export function CharacterScreen({
             value={character.cosmetics.scrubs}
             onPick={(k) => setCosmetic("scrubs", k)}
           />
-          <Shelf
-            label="Shoes"
-            options={SHOE_STYLES}
-            value={character.cosmetics.shoes}
-            onPick={(k) => setCosmetic("shoes", k)}
-          />
+          <div className="punch-shelf min-w-0 px-2 pb-2 pt-1.5">
+            <p className="punch-tag px-1.5 py-0.5 text-[10px] uppercase">Shoes</p>
+            <p className="mt-1.5 text-[11px] font-black uppercase leading-tight">
+              👟 Standard issue. Swap them in the staff shop.
+            </p>
+          </div>
           <Shelf
             label="Hairstyle"
             options={HAIRSTYLES}
@@ -212,6 +216,14 @@ export function CharacterScreen({
             value={character.cosmetics.hair}
             onPick={(k) => setCosmetic("hair", k)}
           />
+          {character.presentation === TIPS_PRESENTATION && (
+            <Shelf
+              label="Hair tips"
+              options={HAIR_TIP_COLORS}
+              value={character.cosmetics.hairTips ?? "purple"}
+              onPick={(k) => setCosmetic("hairTips", k)}
+            />
+          )}
           <Shelf
             label="Skin colour"
             options={SKIN_TONES}

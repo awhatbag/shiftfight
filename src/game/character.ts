@@ -3,7 +3,8 @@
  *
  * Deliberately kept separate from gameplay equipment (src/game/gear.ts) and from
  * progression: nothing in here affects stats. Cosmetic options are data-driven so
- * new hairstyles, scrubs, shoes and PPE can be added later. Locked cosmetics are
+ * new hairstyles, scrubs and PPE can be added later. Shoes are not chosen here:
+ * the nurse wears whichever shoe item is equipped from the shop (src/game/gear.ts). Locked cosmetics are
  * reserved for the future real-money shop; payment logic is intentionally absent.
  */
 
@@ -21,7 +22,7 @@ export type CosmeticOption = {
 };
 
 export type CosmeticSlot = {
-  key: "skin" | "hair" | "hairstyle" | "scrubs" | "shoes" | "ppe";
+  key: "skin" | "hair" | "hairTips" | "hairstyle" | "scrubs" | "shoes" | "ppe";
   name: string;
   /** slots that are not editable yet still render as "coming soon" */
   available: boolean;
@@ -53,6 +54,14 @@ export const HAIR_COLORS: CosmeticOption[] = [
   { key: "teal", name: "Scrub teal", color: "oklch(0.66 0.12 195)" },
 ];
 
+/** Second hair colour for the tips — only the non-binary artwork has tips to colour. */
+export const HAIR_TIP_COLORS: CosmeticOption[] = [
+  { key: "purple", name: "Purple", color: "oklch(0.5 0.17 320)" },
+  ...HAIR_COLORS,
+];
+
+export const TIPS_PRESENTATION: Presentation = "nonbinary";
+
 export const HAIRSTYLES: CosmeticOption[] = [
   { key: "signature", name: "Signature", color: "oklch(0.42 0.06 50)" },
   { key: "high-bun", name: "High bun", locked: true, futurePurchase: true },
@@ -75,7 +84,6 @@ export const SCRUB_STYLES: CosmeticOption[] = [
 
 export const SHOE_STYLES: CosmeticOption[] = [
   { key: "white", name: "White trainers", color: "oklch(0.96 0.01 230)" },
-  { key: "clogs", name: "Ward clogs", color: "oklch(0.78 0.04 230)", locked: true, futurePurchase: true },
 ];
 
 export const PPE_STYLES: CosmeticOption[] = [
@@ -87,9 +95,9 @@ export const PPE_STYLES: CosmeticOption[] = [
 export const COSMETIC_SLOTS: CosmeticSlot[] = [
   { key: "skin", name: "Skin colour", available: true, options: SKIN_TONES },
   { key: "hair", name: "Hair colour", available: true, options: HAIR_COLORS },
+  { key: "hairTips", name: "Hair tips (non-binary)", available: true, options: HAIR_TIP_COLORS },
   { key: "hairstyle", name: "Hairstyle", available: true, options: HAIRSTYLES },
   { key: "scrubs", name: "Scrubs", available: true, options: SCRUB_STYLES },
-  { key: "shoes", name: "Shoes", available: true, options: SHOE_STYLES },
   { key: "ppe", name: "PPE", available: true, options: PPE_STYLES },
 ];
 
@@ -106,6 +114,7 @@ export const DEFAULT_CHARACTER: PlayerCharacter = {
   cosmetics: {
     skin: "light",
     hair: "brown",
+    hairTips: "purple",
     hairstyle: "signature",
     scrubs: "standard-blue",
     shoes: "white",
@@ -142,6 +151,7 @@ export function randomCharacter(keepName?: string): PlayerCharacter {
     cosmetics: {
       skin: pick(unlocked(SKIN_TONES)).key,
       hair: pick(unlocked(HAIR_COLORS)).key,
+      hairTips: pick(unlocked(HAIR_TIP_COLORS)).key,
       hairstyle: pick(unlocked(HAIRSTYLES)).key,
       scrubs: pick(unlocked(SCRUB_STYLES)).key,
       shoes: pick(unlocked(SHOE_STYLES)).key,
@@ -168,6 +178,8 @@ export function normalizeCharacter(c: Partial<PlayerCharacter> | null | undefine
         SKIN_TONES.find((o) => o.key === c.cosmetics?.skin)?.key ?? SKIN_TONES[0]!.key,
       hair:
         HAIR_COLORS.find((o) => o.key === c.cosmetics?.hair)?.key ?? HAIR_COLORS[1]!.key,
+      hairTips:
+        HAIR_TIP_COLORS.find((o) => o.key === c.cosmetics?.hairTips)?.key ?? "purple",
       hairstyle:
         HAIRSTYLES.find((o) => o.key === c.cosmetics?.hairstyle)?.key ?? "signature",
       scrubs:

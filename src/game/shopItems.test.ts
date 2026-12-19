@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { gearByKey, gearEffects, toggleEquipped } from "./gear";
+import { COSMETIC_SLOTS, normalizeCharacter } from "./character";
+import { equippedShoe, gearByKey, gearEffects, toggleEquipped } from "./gear";
 
 describe("new shop equipment", () => {
   it("compression socks use the footwear slot and reduce travel and damage", () => {
@@ -22,5 +23,16 @@ describe("new shop equipment", () => {
     expect(toggleEquipped(owned, ["diet_cola", "compression_socks"], "coffee"))
       .toEqual(["compression_socks", "coffee"]);
     expect(toggleEquipped([], [], "coffee")).toEqual([]);
+  });
+  it("shoes change only through the equipped shop shoe, never the customise screen", () => {
+    expect(COSMETIC_SLOTS.some((s) => s.key === "shoes")).toBe(false);
+    expect(equippedShoe(["coffee"])).toBeUndefined();
+    expect(equippedShoe(["coffee", "boots"])).toBe("boots");
+  });
+  it("hair tips default to purple and keep a chosen second colour", () => {
+    expect(normalizeCharacter({ presentation: "nonbinary" }).cosmetics.hairTips).toBe("purple");
+    expect(
+      normalizeCharacter({ presentation: "nonbinary", cosmetics: { hairTips: "teal" } }).cosmetics.hairTips,
+    ).toBe("teal");
   });
 });

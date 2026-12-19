@@ -42,6 +42,7 @@ import {
 
 import {
   combineEffects,
+  equippedShoe,
   gearEffects,
   normalizeEquipped,
   toggleEquipped,
@@ -812,6 +813,7 @@ function Game() {
           <CharacterScreen
             character={character}
             onChange={setCharacter}
+            shoes={equippedShoe(equippedGear)}
             confirmLabel={characterReturn === "shop" ? "Save & back to shop ◀" : undefined}
             onConfirm={(c) => {
               const next = normalizeCharacter(c);

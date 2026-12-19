@@ -7,7 +7,7 @@ import {
   UPGRADE_INFO,
   type Upgrades,
 } from "@/game/config";
-import { GEAR_CATEGORIES, GEAR_ITEMS } from "@/game/gear";
+import { equippedShoe, GEAR_CATEGORIES, GEAR_ITEMS } from "@/game/gear";
 import { BED_UPGRADES } from "@/game/bedUpgrades";
 import { StaffPortrait } from "./StaffPortrait";
 import { ShopIcon } from "./ShopIcon";
@@ -185,7 +185,7 @@ export function UpgradeScreen({
             aria-label="Customise nurse"
             className={cn("relative mx-auto h-[20rem] w-full max-w-56", onCustomise && "chunky-press cursor-pointer")}
           >
-            <Nurse character={character} variant="preview" className="h-full" />
+            <Nurse character={character} variant="preview" shoes={equippedShoe(equippedGear)} className="h-full" />
           </button>
           {nurseCollectibles.length > 0 && <div aria-label="Collected nurse abilities" className="mt-1 flex justify-center gap-2">
             {nurseCollectibles.map(id => <NurseCollectibleImage key={id} id={id} className="h-8 w-8" />)}

@@ -238,6 +238,11 @@ export function gearByKey(key: string): GearItem | undefined {
   return GEAR_ITEMS.find((g) => g.key === key);
 }
 
+/** the shoe item the nurse is wearing, if any — drives the shoe artwork */
+export function equippedShoe(equipped: string[]): string | undefined {
+  return equipped.find((k) => gearByKey(k)?.category === "shoes");
+}
+
 /** combine any list of partial effects into one full Effects object */
 export function combineEffects(parts: Partial<Effects>[]): Effects {
   return parts.reduce<Effects>(

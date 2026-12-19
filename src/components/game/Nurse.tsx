@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
-import previewHairMask from "@/assets/nurse-preview-hair-mask.png.asset.json";
-import previewAtlas from "@/assets/nurse-preview-sheet.png.asset.json";
-import previewSkinMask from "@/assets/nurse-preview-skin-mask.png.asset.json";
+import previewAtlas from "@/assets/gold-standard-base.png.asset.json";
+import previewHair from "@/assets/gold-standard-hair.png.asset.json";
+import previewHairTips from "@/assets/gold-standard-hair-tips.png.asset.json";
+import previewShoesBoots from "@/assets/gold-standard-shoes-boots.png.asset.json";
+import previewShoesClogs from "@/assets/gold-standard-shoes-clogs.png.asset.json";
+import previewShoesSocks from "@/assets/gold-standard-shoes-socks.png.asset.json";
+import previewShoesTrainers from "@/assets/gold-standard-shoes-trainers.png.asset.json";
+import previewSkin from "@/assets/gold-standard-skin.png.asset.json";
 import spriteHairMask from "@/assets/nurse-sprite-hair-mask.png.asset.json";
 import spriteAtlas from "@/assets/nurse-sprite-atlas.png.asset.json";
 import spriteSkinMask from "@/assets/nurse-sprite-skin-mask.png.asset.json";
-import { cosmeticColor, type PlayerCharacter } from "@/game/character";
+import { cosmeticColor, TIPS_PRESENTATION, type PlayerCharacter } from "@/game/character";
 
 export type NurseDirection = "north" | "south" | "east" | "west";
 export type NurseAction = "idle" | "walk" | "run" | "sit" | "interact" | "check";
@@ -18,6 +23,8 @@ type NurseProps = {
   direction?: NurseDirection;
   expression?: NurseExpression;
   variant?: "ward" | "preview";
+  /** equipped shop shoe (gear key); the gold standard wears its artwork */
+  shoes?: string | undefined;
   className?: string;
   /** freeze the walk-cycle animation in place (catastrophe earthquake) */
   frozen?: boolean;
@@ -32,7 +39,42 @@ const CELL_H = 148;
 const ROWS = 8;
 const ROW = { idle: 0, walkS: 1, walkE1: 2, walkE2: 3, run: 4, interact: 5, check: 6, back: 7 } as const;
 const PREVIEW_W = 170;
-const PREVIEW_H = 436;
+const PREVIEW_H = 453;
+/** Shop shoe item → gold standard shoe artwork, painted inside the supplied shoe mask. */
+const PREVIEW_SHOES: Record<string, string> = {
+  clogs: previewShoesClogs.url,
+  trainers: previewShoesTrainers.url,
+  boots: previewShoesBoots.url,
+  compression_socks: previewShoesSocks.url,
+};
+
+/**
+ * Recolours one masked region of the gold standard. The layer image carries the
+ * supplied mask in its alpha and the artwork's own light and shade in grey, so
+ * the chosen colour keeps the original texture instead of going flat.
+ */
+function ShadedLayer({ src, color, col }: { src: string; color: string; col: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute"
+      style={{
+        width: `${COLS * 100}%`,
+        height: "100%",
+        left: `-${col * 100}%`,
+        top: 0,
+        backgroundColor: color,
+        backgroundImage: `url(${src})`,
+        backgroundSize: "100% 100%",
+        backgroundBlendMode: "hard-light",
+        maskImage: `url(${src})`,
+        maskRepeat: "no-repeat",
+        maskSize: "100% 100%",
+        imageRendering: "pixelated",
+      }}
+    />
+  );
+}
 const PRESENTATIONS = ["female", "male", "nonbinary"] as const;
 
 function ColourLayer({
@@ -82,10 +124,13 @@ export function Nurse({
   variant = "ward",
   className = "",
   frozen = false,
+  shoes,
 }: NurseProps) {
   const col = Math.max(0, PRESENTATIONS.indexOf(character.presentation));
   const skinColor = cosmeticColor("skin", character.cosmetics?.skin);
   const hairColor = cosmeticColor("hair", character.cosmetics?.hair);
+
+  const shoeArt = shoes ? PREVIEW_SHOES[shoes] : undefined;
 
   if (variant === "preview") {
     return (
@@ -107,8 +152,30 @@ export function Nurse({
             imageRendering: "pixelated",
           }}
         />
-        <ColourLayer src={previewSkinMask.url} color={skinColor} cols={COLS} rows={1} col={col} />
-        <ColourLayer src={previewHairMask.url} color={hairColor} cols={COLS} rows={1} col={col} />
+        <ShadedLayer src={previewSkin.url} color={skinColor} col={col} />
+        <ShadedLayer src={previewHair.url} color={hairColor} col={col} />
+        {character.presentation === TIPS_PRESENTATION && (
+          <ShadedLayer
+            src={previewHairTips.url}
+            color={cosmeticColor("hairTips", character.cosmetics?.hairTips ?? "purple")}
+            col={col}
+          />
+        )}
+        {shoeArt && (
+          <img
+            src={shoeArt}
+            alt=""
+            draggable={false}
+            data-nurse-shoes={shoes}
+            style={{
+              position: "absolute",
+              width: `${COLS * 100}%`,
+              left: `-${col * 100}%`,
+              top: 0,
+              imageRendering: "pixelated",
+            }}
+          />
+        )}
       </div>
     );
   }
