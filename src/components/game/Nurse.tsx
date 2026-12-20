@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import previewAtlas from "@/assets/gold-standard-base.png.asset.json";
 import previewHair from "@/assets/gold-standard-hair.png.asset.json";
-import previewHairTips from "@/assets/gold-standard-hair-tips.png.asset.json";
+import previewHairBlended from "@/assets/gold-standard-hair-blended.png.asset.json";
+import previewHairTips from "@/assets/gold-standard-hair-tips-blended.png.asset.json";
 import previewShoesBoots from "@/assets/gold-standard-shoes-boots.png.asset.json";
 import previewShoesClogs from "@/assets/gold-standard-shoes-clogs.png.asset.json";
 import previewShoesSocks from "@/assets/gold-standard-shoes-socks.png.asset.json";
@@ -153,7 +154,11 @@ export function Nurse({
           }}
         />
         <ShadedLayer src={previewSkin.url} color={skinColor} col={col} />
-        <ShadedLayer src={previewHair.url} color={hairColor} col={col} />
+        <ShadedLayer
+          src={character.presentation === TIPS_PRESENTATION ? previewHairBlended.url : previewHair.url}
+          color={hairColor}
+          col={col}
+        />
         {character.presentation === TIPS_PRESENTATION && (
           <ShadedLayer
             src={previewHairTips.url}
