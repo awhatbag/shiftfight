@@ -201,7 +201,7 @@ function NonbinaryWardNurse({ action = "idle", direction = "south", frozen = fal
   return (
     <div className={`nurse-sprite ${className}`} role="img" aria-label={`nonbinary nurse ${action}`}
       data-nurse-atlas="nonbinary" data-nurse-row={row} data-nurse-frame={frame}
-      style={{ height: "100%", aspectRatio: "160 / 220", margin: "0 auto" }}>
+      style={{ height: "100%", aspectRatio: "160 / 220", margin: "0 auto", transform: "scale(0.7)", transformOrigin: "bottom center" }}>
       <img src={nonbinaryAtlas.url} alt="" draggable={false} style={{
         position: "absolute", width: "600%", height: "500%",
         left: `-${frame * 100}%`, top: `-${row * 100}%`, imageRendering: "pixelated",
