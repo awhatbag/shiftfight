@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import previewAtlas from "@/assets/gold-standard-base.png.asset.json";
+import previewAtlas from "@/assets/gold-standard-base-updated.png.asset.json";
 import previewHair from "@/assets/gold-standard-hair.png.asset.json";
 import previewHairBlended from "@/assets/gold-standard-hair-blended.png.asset.json";
 import previewHairTips from "@/assets/gold-standard-hair-tips-blended.png.asset.json";
