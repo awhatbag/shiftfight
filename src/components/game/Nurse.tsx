@@ -11,6 +11,8 @@ import previewSkin from "@/assets/gold-standard-skin.png.asset.json";
 import spriteHairMask from "@/assets/nurse-sprite-hair-mask.png.asset.json";
 import spriteAtlas from "@/assets/nurse-sprite-atlas.png.asset.json";
 import spriteSkinMask from "@/assets/nurse-sprite-skin-mask.png.asset.json";
+import nonbinaryAtlas from "@/assets/nonbinary-nurse-walk-actions.png.asset.json";
+import { nonbinaryNurseFrames } from "@/game/nonbinaryNurse";
 import { cosmeticColor, TIPS_PRESENTATION, type PlayerCharacter } from "@/game/character";
 
 export type NurseDirection = "north" | "south" | "east" | "west";
@@ -185,6 +187,33 @@ export function Nurse({
     );
   }
 
+  if (character.presentation === "nonbinary") {
+    return <NonbinaryWardNurse action={action} direction={direction} frozen={frozen} className={className} />;
+  }
+
+  return <LegacyWardNurse character={character} action={action} direction={direction} frozen={frozen} className={className} />;
+}
+
+function NonbinaryWardNurse({ action = "idle", direction = "south", frozen = false, className = "" }: NurseProps) {
+  const { row, frames } = nonbinaryNurseFrames(action, direction);
+  const index = useFrameToggle(frames.length > 1, frames, action === "run" ? 110 : 170, frozen);
+  const frame = frames[index] ?? frames[0] ?? 0;
+  return (
+    <div className={`nurse-sprite ${className}`} role="img" aria-label={`nonbinary nurse ${action}`}
+      data-nurse-atlas="nonbinary" data-nurse-row={row} data-nurse-frame={frame}
+      style={{ height: "100%", aspectRatio: "160 / 220", margin: "0 auto" }}>
+      <img src={nonbinaryAtlas.url} alt="" draggable={false} style={{
+        position: "absolute", width: "600%", height: "500%",
+        left: `-${frame * 100}%`, top: `-${row * 100}%`, imageRendering: "pixelated",
+      }} />
+    </div>
+  );
+}
+
+function LegacyWardNurse({ character = { presentation: "female" } as PlayerCharacter, action = "idle", direction = "south", frozen = false, className = "" }: NurseProps) {
+  const col = Math.max(0, PRESENTATIONS.indexOf(character.presentation));
+  const skinColor = cosmeticColor("skin", character.cosmetics?.skin);
+  const hairColor = cosmeticColor("hair", character.cosmetics?.hair);
   // Pick the sheet row(s) for the current state.
   let frames: readonly number[] = [ROW.idle];
   if (action === "sit" || direction === "north") frames = [ROW.back];
@@ -232,7 +261,7 @@ export function Nurse({
   );
 }
 
-function useFrameToggle(animate: boolean, frames: readonly number[], ms: number) {
+function useFrameToggle(animate: boolean, frames: readonly number[], ms: number, frozen = false) {
   const [i, setI] = useState(0);
   const framesKey = frames.join(",");
   const len = frames.length;
@@ -241,8 +270,9 @@ function useFrameToggle(animate: boolean, frames: readonly number[], ms: number)
       setI(0);
       return;
     }
+    if (frozen) return;
     const t = window.setInterval(() => setI((v) => (v + 1) % len), ms);
     return () => window.clearInterval(t);
-  }, [animate, framesKey, len, ms]);
+  }, [animate, framesKey, len, ms, frozen]);
   return i % len;
 }

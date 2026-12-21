@@ -93,3 +93,4 @@
 - [x] Shift 10+: missing ability tokens fall one by one, bounce and spin; nurse walks to collect, token flies to points, red "Skill unlocked!" pop-up.
 - [x] Nurse customisation restyled as a single-scroll punch-clock / timecard station (wall recorder, staff mirror, attendance card, locker rack, punch lever with stamp).
 - [x] Match the supplied character customisation reference, preserve Back/Menu, use the red title logo, and animate the supplied punch machine; desktop and 476×568 live checks passed for hair choices, menu and clock-in, with 143 regression tests passing.
+- [x] Replace only non-binary ward/boss nurse with supplied five-row artwork; padded direct crops, separate left/right 1–2–3–2 cycles, existing care actions and freeze support. Live inspector, selected-character ward and boss movement verified; female/male unchanged, 147 tests passed. Dedicated colour masks await the user's upload.
