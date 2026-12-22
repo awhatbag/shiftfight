@@ -15,7 +15,6 @@ const CATEGORIES = [
   { key: "hair", name: "Hair colour", icon: "◕", options: HAIR_COLORS },
   { key: "skin", name: "Skin tone", icon: "◉", options: SKIN_TONES },
   { key: "ppe", name: "PPE", icon: "▱", options: PPE_STYLES },
-  { key: "hairTips", name: "Hair tips", icon: "◒", options: HAIR_TIP_COLORS },
 ] satisfies { key: CosmeticSlot["key"]; name: string; icon: string; options: typeof HAIR_COLORS }[];
 
 export function CharacterScreen({ character, onChange, onConfirm, confirmLabel, shoes }: {
@@ -28,8 +27,12 @@ export function CharacterScreen({ character, onChange, onConfirm, confirmLabel, 
   const [punched, setPunched] = useState(false);
   const punchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (punchTimer.current) clearTimeout(punchTimer.current); }, []);
-  const categories = CATEGORIES.filter(c => c.key !== "hairTips" || character.presentation === TIPS_PRESENTATION);
-  const active = categories.find(c => c.key === category) ?? CATEGORIES[0]!;
+  const [hairPart, setHairPart] = useState<"base" | "tips">("base");
+  const categories = CATEGORIES;
+  const tab = categories.find(c => c.key === category) ?? CATEGORIES[0]!;
+  // Hair tips live inside the Hair colour tab, and only for the presentation that has them.
+  const canTip = tab.key === "hair" && character.presentation === TIPS_PRESENTATION;
+  const active: { key: CosmeticSlot["key"]; options: typeof HAIR_COLORS } = canTip && hairPart === "tips" ? { key: "hairTips", options: HAIR_TIP_COLORS } : tab;
   const pages = Math.ceil(active.options.length / 8);
   const currentPage = Math.min(page, pages - 1);
   function cycle(direction: number) {
@@ -63,7 +66,8 @@ export function CharacterScreen({ character, onChange, onConfirm, confirmLabel, 
           <div className="flex w-full items-center gap-1"><span className="shrink-0 text-[11px] font-black">Staff type:</span>{PRESENTATIONS.map(p => <button key={p.key} type="button" aria-pressed={character.presentation === p.key} onClick={() => onChange({ ...character, presentation: p.key })} className={`custom-type flex-1 px-1 py-2 text-[10px] font-black ${character.presentation === p.key ? "custom-selected" : ""}`}>{p.icon} {p.name}</button>)}</div>
         </section>
         <section className="custom-selector mx-2 mt-2 p-2" aria-label="Uniform and essentials">
-          <div className="grid grid-cols-5 gap-1" aria-label="Appearance categories">{categories.map(c => <button key={c.key} type="button" aria-pressed={active.key === c.key} onClick={() => { setCategory(c.key); setPage(0); }} className={`custom-tab min-w-0 px-0.5 py-2 text-[9px] font-black ${active.key === c.key ? "custom-tab-on" : ""}`}><span aria-hidden className="block text-xl leading-none">{c.icon}</span>{c.name}</button>)}</div>
+          <div className="grid grid-cols-5 gap-1" aria-label="Appearance categories">{categories.map(c => <button key={c.key} type="button" aria-pressed={tab.key === c.key} onClick={() => { setCategory(c.key); setPage(0); }} className={`custom-tab min-w-0 px-0.5 py-2 text-[9px] font-black ${tab.key === c.key ? "custom-tab-on" : ""}`}><span aria-hidden className="block text-xl leading-none">{c.icon}</span>{c.name}</button>)}</div>
+          {canTip && <div className="mt-2 flex items-center gap-1" role="group" aria-label="Hair colour part"><span className="shrink-0 text-[11px] font-black">Colour:</span>{(["base", "tips"] as const).map(part => <button key={part} type="button" aria-pressed={hairPart === part} onClick={() => { setHairPart(part); setPage(0); }} className={`custom-type flex-1 px-1 py-1.5 text-[10px] font-black ${hairPart === part ? "custom-selected" : ""}`}>{part === "base" ? "Base" : "Tips"}</button>)}</div>}
           <div className="mt-3 grid grid-cols-[22px_minmax(0,1fr)_22px] items-center gap-1">
             <button type="button" aria-label="Previous options" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="custom-arrow text-xl disabled:opacity-40">‹</button>
             <div className="grid grid-cols-4 gap-1.5">{active.options.slice(currentPage * 8, currentPage * 8 + 8).map(o => <button key={o.key} type="button" aria-label={o.locked ? `${o.name} (locked)` : o.name} aria-pressed={character.cosmetics[active.key] === o.key} disabled={o.locked || punched} onClick={() => onChange({ ...character, cosmetics: { ...character.cosmetics, [active.key]: o.key } })} className={`custom-option relative flex min-w-0 flex-col items-center justify-center gap-1 p-1 ${character.cosmetics[active.key] === o.key ? "custom-option-on" : ""}`}>
