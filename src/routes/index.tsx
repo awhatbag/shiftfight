@@ -51,6 +51,7 @@ import { bedUpgradeEffects } from "@/game/bedUpgrades";
 import { freshUnlockKeys, unlocksBetween, type RewardPresentation } from "@/game/progressionRewards";
 import { updateWardProgress, wardForLevel, type WardProgress } from "@/game/wards";
 import { shiftTitle } from "@/game/shifts";
+import { previousScreen, recordScreen, type GamePhase } from "@/game/screenHistory";
 import {
   JOB_SECURITY_REHIRE,
   JOB_SECURITY_START,
@@ -220,16 +221,7 @@ function writeAutoSave(on: boolean) {
 }
 
 
-type Phase =
-  | "intro"
-  | "character"
-  | "shift"
-  | "summary"
-  | "shop"
-  | "dev"
-  | "fired"
-  | "ladder"
-  | "boss";
+type Phase = GamePhase;
 
 function TopBar({
   phase,
@@ -291,6 +283,9 @@ function TopBar({
 
 function Game() {
   const [phase, setPhase] = useState<Phase>("intro");
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const screenHistory = useRef<Phase[]>([]);
   const wipe = usePixelWipe();
   const [characterReturn, setCharacterReturn] = useState<"play" | "shop">("play");
   // Screen music: character customisation gets its own track; the shop track
@@ -397,8 +392,6 @@ function Game() {
   useEffect(() => subscribeDevInfo((i) => setDevEvents(i.activeEvents)), []);
 
   /** supplied UI click sounds: back / shop-item vs every other button */
-  const phaseRef = useRef(phase);
-  phaseRef.current = phase;
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const el = (e.target as HTMLElement | null)?.closest?.("button");
@@ -628,7 +621,8 @@ function Game() {
       bossProgress: nextBossProgress,
       catastropheSchedule: nextSchedule,
     });
-    setPhase("summary");
+    /* A finished ward run is a boundary: Back may visit the summary/shop, never that shift. */
+    resetPhase("summary");
   }
 
   /** game sound effects only */
@@ -728,6 +722,7 @@ function Game() {
       setTutorialDone(false);
       setJobSecurity(JOB_SECURITY_START);
       setCharacter({ ...DEFAULT_CHARACTER, cosmetics: { ...DEFAULT_CHARACTER.cosmetics } });
+      screenHistory.current = [];
     },
     debugOverlay,
     setDebugOverlay,
@@ -743,27 +738,20 @@ function Game() {
       setMenuOpen(true);
       return;
     }
-    switch (phase) {
-      case "ladder":
-        goPhase("intro");
-        break;
-      case "summary":
-        goPhase("intro");
-        break;
-      case "shop":
-        goPhase(last && lastReward ? "summary" : "intro");
-        break;
-      case "fired":
-        goPhase("intro");
-        break;
-      case "character":
-        if (characterReturn === "shop") {
-          setCharacterReturn("play");
-          writeCharacter(character);
-          goPhase("shop");
-        } else goPhase("intro");
-        break;
+    if (phase === "character" && characterReturn === "shop") {
+      setCharacterReturn("play");
+      writeCharacter(character);
     }
+    if (phase === "ladder" && devBossPreview) setDevBossPreview(false);
+    const fallback =
+      phase === "character" && characterReturn === "shop"
+        ? "shop"
+        : phase === "ladder" && devBossPreview
+          ? "dev"
+          : phase === "shop" && last && lastReward
+            ? "summary"
+            : "intro";
+    goBack(fallback);
   }
 
   /**
@@ -773,19 +761,41 @@ function Game() {
   function playNow(picked?: number) {
     const target = picked ?? level;
     const pending = picked === undefined ? pendingBoss(level, bossProgress, MAX_LEVEL) : undefined;
-    if (pending) { setBossRun({ id: pending.id, dev: false }); setPhase("boss"); return; }
+    if (pending) { setBossRun({ id: pending.id, dev: false }); changePhase("boss"); return; }
     if (picked !== undefined) setLevel(picked);
     setScheduledCatastropheId(pickCatastrophe(catastropheSchedule, target));
     setRunKey((k) => k + 1);
     setShiftPatientNames(shuffledPatientNames(MAX_BEDS));
     setFreshUnlocks([]);
-    setPhase("shift");
+    resetPhase("shift");
+  }
+
+  function changePhase(next: Phase) {
+    screenHistory.current = recordScreen(screenHistory.current, phaseRef.current, next);
+    phaseRef.current = next;
+    setPhase(next);
+  }
+
+  function resetPhase(next: Phase) {
+    screenHistory.current = [];
+    phaseRef.current = next;
+    setPhase(next);
+  }
+
+  function goBack(fallback: Phase = "intro") {
+    wipe.run(() => {
+      const previous = previousScreen(screenHistory.current, fallback);
+      screenHistory.current = previous.history;
+      phaseRef.current = previous.screen;
+      setPhase(previous.screen);
+    });
   }
 
   /* Arcade pixel wipe: each screen change runs unchanged while the blocks hide it. */
   const transitions = useRef({ playNow, endShiftNow });
   transitions.current = { playNow, endShiftNow };
-  const goPhase = (next: Phase) => wipe.run(() => setPhase(next));
+  const goPhase = (next: Phase) => wipe.run(() => changePhase(next));
+  const goResetPhase = (next: Phase) => wipe.run(() => resetPhase(next));
   const play = (picked?: number) => wipe.run(() => transitions.current.playNow(picked));
   const endShift = (s: ShiftStats) => wipe.run(() => transitions.current.endShiftNow(s));
 
@@ -824,12 +834,13 @@ function Game() {
               writeCharacter(next);
               if (characterReturn === "shop") {
                 setCharacterReturn("play");
-                goPhase("shop");
+                goBack("shop");
               } else play();
+
             }}
           />
         )}
-        {phase === "dev" && <DevMode api={devApi} onClose={() => goPhase("intro")} />}
+        {phase === "dev" && <DevMode api={devApi} onClose={() => goResetPhase("intro")} />}
         {pinOpen && (
           <DevPinPrompt
             pin={DEV_PIN}
@@ -863,14 +874,14 @@ function Game() {
               if (devBossPreview) { setDevBossPreview(false); goPhase("dev"); return; }
               play(l);
             }}
-            onBack={() => { goPhase(devBossPreview ? "dev" : "intro"); setDevBossPreview(false); }}
+            onBack={handleBack}
           />
         )}
         {phase === "boss" && bossRun && (() => {
           const boss = bossById(bossRun.id);
           if (!boss) return null;
           return (
-          <GameErrorBoundary key={`boss-${bossRun.id}`} screen="ward" onReturn={() => setPhase("intro")}>
+          <GameErrorBoundary key={`boss-${bossRun.id}`} screen="ward" onReturn={() => resetPhase("intro")}>
             <ArtworkLoadingGate artwork={bossArtwork}>
             <BossBattleScreen
               boss={boss}
@@ -878,8 +889,8 @@ function Game() {
               dev={bossRun.dev}
               skipIntro={bossRun.skipIntro ?? false}
               {...(!bossRun.dev ? { abilityAvailability: collectibleAvailability(nurseCollectibles) } : {})}
-              onExit={() => goPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.exitDestination)}
-              onContinue={() => goPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.postVictory)}
+              onExit={() => goResetPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.exitDestination)}
+              onContinue={() => goResetPhase(bossRun.dev ? "dev" : BOSS_BATTLE_CONFIG.encounter.postVictory)}
               onVictory={() => {
                 const next = completeBoss(bossProgress, bossRun.id, bossRun.dev);
                 if (next === bossProgress) return;
@@ -892,7 +903,7 @@ function Game() {
           );
         })()}
         {phase === "shift" && (
-          <GameErrorBoundary key={runKey} screen="ward" onReturn={() => setPhase("intro")}>
+          <GameErrorBoundary key={runKey} screen="ward" onReturn={() => resetPhase("intro")}>
           <WardScreen
             key={runKey}
             patientNames={shiftPatientNames}
@@ -925,7 +936,7 @@ function Game() {
               autoSaveData({ ...currentSaveData(), nurseCollectibles: next });
             }}
             onSave={saveProgress}
-            onQuit={() => goPhase("intro")}
+            onQuit={() => goResetPhase("intro")}
             jobSecurity={jobSecurity}
             totalXp={xp}
             tutorial={!tutorialDone}
@@ -935,7 +946,7 @@ function Game() {
           </GameErrorBoundary>
         )}
         {phase === "summary" && last && lastReward && (
-          <SummaryErrorBoundary onContinue={() => setPhase(review?.fired ? "fired" : "shop")}>
+          <SummaryErrorBoundary onContinue={() => changePhase(review?.fired ? "fired" : "shop")}>
             <SummaryScreen
               stats={last}
               totalPoints={points}
@@ -957,7 +968,7 @@ function Game() {
           />
         )}
         {phase === "shop" && (
-          <GameErrorBoundary screen="shop" onReturn={() => setPhase("intro")}>
+          <GameErrorBoundary screen="shop" onReturn={() => resetPhase("intro")}>
           <UpgradeScreen
             nurseCollectibles={nurseCollectibles}
             character={character}
@@ -1007,7 +1018,7 @@ function Game() {
             }}
             onSave={saveProgress}
             saveNote={saveNote}
-            onBack={() => goPhase("summary")}
+            onBack={handleBack}
             onCustomise={() => {
               setCharacterReturn("shop");
               goPhase("character");
@@ -1110,7 +1121,7 @@ function Game() {
               <button
                 onClick={() => {
                   setMenuOpen(false);
-                  goPhase("intro");
+                  goResetPhase("intro");
                 }}
                 className="chunky chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-base font-black uppercase text-secondary-foreground"
               >

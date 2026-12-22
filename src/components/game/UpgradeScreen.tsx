@@ -486,9 +486,10 @@ export function UpgradeScreen({
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={onBack}
+            aria-label="Back from locker room"
             className="chunky chunky-press locker-tab py-3 font-display text-sm font-black uppercase"
           >
-            ← Back to Summary
+            ← Back
           </button>
           <button
             onClick={onSave}
