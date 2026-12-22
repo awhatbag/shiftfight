@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Verify screen history live through a completed ward shift, locker-room customisation, ladder and both Back controls; 151 automated tests and the typecheck pass.
+- [x] Add screen history with shared locker-room Back controls and finished-shift boundaries. Live full-shift check passed: summary → locker room, customisation/ladder → locker room, locker room → actual previous screen, and Back never reopened the finished ward; no browser errors. All 151 automated tests and the typecheck passed.
 
 - [x] Add the supplied flashing pager before every ward bonus game's How to Play card, with synth beep, haptics and the existing slide-up game entrance; live phone-sized checks confirmed on/off layers, double vibration, instructions and mini-game launch, with 139 tests passing and no browser errors.
 
