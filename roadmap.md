@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Verify screen history live through a completed ward shift, locker-room customisation, ladder and both Back controls; 151 automated tests and the typecheck pass.
+
 - [x] Add the supplied flashing pager before every ward bonus game's How to Play card, with synth beep, haptics and the existing slide-up game entrance; live phone-sized checks confirmed on/off layers, double vibration, instructions and mini-game launch, with 139 tests passing and no browser errors.
 
 - [x] Audit fixes: Neil offered from the Shop after Shift 10, ladder picks launch the chosen shift, shared All-sound switch, auto-cancelled mini-game/ward timers, one call-countdown rule, ten unused images removed. 139 tests passed; fast-forwarded Shift 10 → Shop → Neil summons verified with no page errors. Unused template UI files left in place.
