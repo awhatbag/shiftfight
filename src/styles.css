@@ -1311,3 +1311,27 @@
 @keyframes custom-stamp { 0%,90% { opacity: 0; } 100% { opacity: 1; } }
 @media (min-height: 850px) { .custom-stage { height: 290px; }.custom-nurse { height: 260px; }.custom-option { min-height: 76px; } }
 @media (prefers-reduced-motion: reduce) { .custom-punched *, .custom-card-stamp { animation: none !important; } }
+
+/* Gold arcade glints over the part of the gold standard nurse a choice just changed */
+.nurse-sparkles {
+  position: absolute; top: 0; bottom: 0; left: 50%; z-index: 5;
+  aspect-ratio: 170 / 453; transform: translateX(-50%); pointer-events: none;
+}
+.nurse-sparkle {
+  --sparkle-star: polygon(43% 0, 57% 0, 57% 29%, 71% 29%, 71% 43%, 100% 43%, 100% 57%, 71% 57%, 71% 71%, 57% 71%, 57% 100%, 43% 100%, 43% 71%, 29% 71%, 29% 57%, 0 57%, 0 43%, 29% 43%, 29% 29%, 43% 29%);
+  position: absolute; width: var(--sparkle-size); height: var(--sparkle-size);
+  margin: calc(var(--sparkle-size) / -2) 0 0 calc(var(--sparkle-size) / -2);
+  background: var(--gold); clip-path: var(--sparkle-star);
+  filter: drop-shadow(0 0 3px var(--gold));
+  opacity: 0; animation: nurse-sparkle 0.48s steps(6, end) both;
+}
+.nurse-sparkle::after {
+  content: ""; position: absolute; inset: 29%; background: white;
+}
+@keyframes nurse-sparkle {
+  0% { transform: scale(0.2); opacity: 0; }
+  35% { transform: scale(1.15); opacity: 1; }
+  65% { transform: scale(0.85); opacity: 1; }
+  100% { transform: scale(0.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .nurse-sparkles { display: none; } }

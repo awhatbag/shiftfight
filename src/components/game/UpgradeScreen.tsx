@@ -17,6 +17,10 @@ import { useState, type ReactNode } from "react";
 import lockerBg from "@/assets/locker-room-bg.jpg";
 import type { SpecialId } from "@/game/nurseAbilities";
 import { NurseCollectibleImage } from "./NurseCollectibleImage";
+import { NurseSparkles, useNurseSparkles, type SparkleZone } from "./NurseSparkles";
+
+/** Where each kind of gear sits on the nurse. */
+const GEAR_SPARKLE_ZONE: Record<string, SparkleZone> = { shoes: "feet", ppe: "face", cap: "hair", scrubs: "body", pager: "body", watch: "body" };
 
 function Section({
   title,
@@ -114,6 +118,7 @@ export function UpgradeScreen({
     (l) => l > level && bedsForLevel(l) > bedCount,
   );
   const [tab, setTab] = useState<string>("locker");
+  const [burst, sparkle] = useNurseSparkles();
   const TAB_LABELS: Record<string, string> = {
     shoes: "👟 Shoes",
     ppe: "🥽 PPE",
@@ -186,6 +191,7 @@ export function UpgradeScreen({
             className={cn("relative mx-auto h-[20rem] w-full max-w-56", onCustomise && "chunky-press cursor-pointer")}
           >
             <Nurse character={character} variant="preview" shoes={equippedShoe(equippedGear)} className="h-full" />
+            <NurseSparkles burst={burst} />
           </button>
           {nurseCollectibles.length > 0 && <div aria-label="Collected nurse abilities" className="mt-1 flex justify-center gap-2">
             {nurseCollectibles.map(id => <NurseCollectibleImage key={id} id={id} className="h-8 w-8" />)}
@@ -337,7 +343,7 @@ export function UpgradeScreen({
                     key={g.key}
                     disabled={!owned && !can}
                     data-sfx="equip"
-                    onClick={() => (owned ? onToggleGear(g.key) : onBuyGear(g.key, g.cost))}
+                    onClick={() => { sparkle(GEAR_SPARKLE_ZONE[g.category] ?? "body"); if (owned) onToggleGear(g.key); else onBuyGear(g.key, g.cost); }}
                     className={cn(
                       "locker-row flex w-full items-center gap-3 p-2.5 text-left",
                       owned || can ? "chunky chunky-press" : "opacity-60",
