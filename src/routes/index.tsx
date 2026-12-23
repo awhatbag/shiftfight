@@ -77,6 +77,10 @@ import {
 } from "@/lib/music";
 import receptionAsset from "@/assets/title-reception.png.asset.json";
 import logoAsset from "@/assets/shift-fight-logo.png.asset.json";
+import pagerAsset from "@/assets/bonus-pager.png.asset.json";
+import punchMachineAsset from "@/assets/clock-in-machine.png.asset.json";
+import bedIconAsset from "@/assets/boss/bed_attack.png.asset.json";
+import { DonPortrait } from "@/components/game/DonSprite";
 
 const TITLE = "Shift Fight! — Hospital Ward Arcade";
 const DESC =
@@ -812,11 +816,6 @@ function Game() {
 
         {phase === "intro" && (
           <IntroScreen
-            soundOn={soundOn}
-            hapticsOn={hapticsOn}
-            onToggleSound={toggleSound}
-            onToggleAllAudio={toggleAllAudio}
-            onToggleHaptics={toggleHaptics}
             saveNote={saveNote}
             onPlay={() => (hasSave ? setClockInPrompt(true) : goPhase("character"))}
             onMenu={() => setMenuOpen(true)}
@@ -914,12 +913,12 @@ function Game() {
             staffBonus={staffBonus}
             staff={staff}
             character={character}
-            mods={mods}
             soundOn={soundOn}
             hapticsOn={hapticsOn}
             onToggleSound={toggleSound}
             onToggleAllAudio={toggleAllAudio}
             onToggleHaptics={toggleHaptics}
+            mods={mods}
             autoSaveOn={autoSaveOn}
             onToggleAutoSave={toggleAutoSave}
             onEnd={endShift}
@@ -1159,10 +1158,8 @@ function Game() {
 
         {clockInPrompt && (
           <div className="absolute inset-0 z-[95] flex flex-col justify-center gap-3 bg-background/95 p-6 text-center">
-            <p className="font-display text-2xl font-black uppercase">⏰ Clock in?</p>
-            <p className="text-sm font-semibold text-muted-foreground">
-              You have a saved shift on this device. Carry on where you left off, or start a fresh one?
-            </p>
+            <button onClick={() => setClockInPrompt(false)} className="ds-btn absolute left-2.5 top-2 flex h-10 items-center px-2.5 font-display text-xs font-black uppercase">← Back</button>
+            <img src={punchMachineAsset.url} alt="Time punch machine" width={193} height={162} className="mx-auto h-8 w-8 object-contain [image-rendering:pixelated]" />
             <button
               onClick={() => {
                 setClockInPrompt(false);
@@ -1180,12 +1177,6 @@ function Game() {
               className="chunky chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-sm font-black uppercase text-secondary-foreground"
             >
               🆕 Start a new shift
-            </button>
-            <button
-              onClick={() => setClockInPrompt(false)}
-              className="chunky chunky-press w-full rounded-2xl bg-secondary py-2.5 font-display text-xs font-black uppercase text-secondary-foreground"
-            >
-              Cancel ✕
             </button>
           </div>
         )}
@@ -1205,34 +1196,14 @@ function Game() {
   );
 }
 
-function IntroScreen({
-  soundOn,
-  hapticsOn,
-  onToggleSound,
-  onToggleAllAudio,
-  onToggleHaptics,
-  saveNote,
-  onPlay,
-  onMenu,
-}: {
-  soundOn: boolean;
-  hapticsOn: boolean;
-  onToggleSound: () => void;
-  onToggleAllAudio: () => void;
-  onToggleHaptics: () => void;
+function IntroScreen({ saveNote, onPlay, onMenu }: {
   saveNote: string;
   onPlay: () => void;
   onMenu: () => void;
 }) {
-  const [musicOn, setMusicOnState] = useState(isMusicOn);
-
   useEffect(() => {
     playMusic("title");
-    const unsub = subscribeMusic(setMusicOnState);
-    return () => {
-      unsub();
-      stopMusic("title");
-    };
+    return () => stopMusic("title");
   }, []);
 
   return (
@@ -1262,32 +1233,18 @@ function IntroScreen({
       </p>
 
       <div className="relative z-10 w-[82%] max-w-[300px] space-y-1.5 rounded-2xl border-2 border-border bg-card/90 p-2.5 text-left">
-        {[
-          ["👆", "Tap the bed that needs you most"],
-          ["⚡", "ASSESS · INTERVENE · ESCALATE"],
-          ["🎯", "Nail mini-games, bank the combo"],
-          ["👵", "Don't get fired by the DON"],
-        ].map(([i, t]) => (
-          <p key={t} className="flex items-center gap-2 text-xs font-semibold">
-            <span className="text-base">{i}</span>
-            {t}
-          </p>
-        ))}
-      </div>
-
-      <div className="relative z-10 grid w-[82%] max-w-[300px] grid-cols-2 gap-2">
-        <button
-          onClick={onToggleAllAudio}
-          className="chunky chunky-press rounded-2xl bg-secondary py-2 font-display text-xs font-black uppercase text-secondary-foreground"
-        >
-          🔊 Sound {soundOn && musicOn ? "ON" : "OFF"}
-        </button>
-        <button
-          onClick={onToggleHaptics}
-          className="chunky chunky-press rounded-2xl bg-secondary py-2 font-display text-xs font-black uppercase text-secondary-foreground"
-        >
-          📳 Haptics {hapticsOn ? "ON" : "OFF"}
-        </button>
+        <p className="flex items-center gap-2 text-xs font-semibold">
+          <span aria-hidden="true" className="h-8 w-8 shrink-0" style={{ backgroundImage: `url(${bedIconAsset.url})`, backgroundSize: "200% 100%", backgroundPosition: "left center", imageRendering: "pixelated" }} />
+          Tap the bed that needs you most
+        </p>
+        <p className="flex items-center gap-2 text-xs font-semibold">
+          <img src={pagerAsset.url} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
+          Nail mini-games, bank the combo
+        </p>
+        <p className="flex items-center gap-2 text-xs font-semibold">
+          <span aria-hidden="true" className="relative h-8 w-8 shrink-0 overflow-hidden"><DonPortrait pose="happy" className="absolute -left-[17px] -top-[10px] w-[66px]" /></span>
+          Don't get fired by the DON
+        </p>
       </div>
 
       {saveNote && (
@@ -1328,14 +1285,11 @@ function SaveSlotPicker({
 
   return (
     <div className="absolute inset-0 z-[90] flex flex-col justify-center gap-3 bg-background/95 p-5">
-      <p className="font-display text-center text-2xl font-black uppercase">
-        {mode === "save" ? "💾 Save game" : "↩ Choose a save"}
-      </p>
-      <p className="text-center text-[11px] text-muted-foreground">
-        {mode === "save"
-          ? "Pick a slot and give this game a name."
-          : "Pick the game you want to carry on with."}
-      </p>
+      <button onClick={onClose} className="ds-btn absolute left-2.5 top-2 flex h-10 items-center px-2.5 font-display text-xs font-black uppercase">← Back</button>
+      {mode === "save" && <>
+        <p className="font-display text-center text-2xl font-black uppercase">💾 Save game</p>
+        <p className="text-center text-[11px] text-muted-foreground">Pick a slot and give this game a name.</p>
+      </>}
 
       {slots.map((slot, i) => {
         const empty = !slot;
@@ -1402,12 +1356,7 @@ function SaveSlotPicker({
         );
       })}
 
-      <button
-        onClick={onClose}
-        className="chunky chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-base font-black uppercase text-secondary-foreground"
-      >
-        Cancel ✕
-      </button>
+
     </div>
   );
 }
