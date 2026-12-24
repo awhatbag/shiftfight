@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Replace supplied male/female/Priya/Dot walking and seated art with consistent pixel sampling. Live checks passed for all player poses/seating, male/female boss walking, Priya/Dot ward entry and Dot celebration after actual care; 157 tests passed and build OK.
+
 - [x] Tidy title/save screens with supplied icons and top-left Back. Phone-sized live checks passed for menu-only settings, both saved-game screens, touch/wheel scrolling, bed taps after swiping and a lower bed revealed above the patient card; no browser errors. All 151 tests passed; build OK.
 
 - [x] Add screen history with shared locker-room Back controls and finished-shift boundaries. Live full-shift check passed: summary → locker room, customisation/ladder → locker room, locker room → actual previous screen, and Back never reopened the finished ward; no browser errors. All 151 automated tests and the typecheck passed.

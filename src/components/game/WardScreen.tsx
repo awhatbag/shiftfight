@@ -1178,6 +1178,9 @@ export function WardScreen({
       const rt = staffRt.current[key];
       if (!b || !rt) continue;
 
+      if (rt.reactionUntil !== undefined && now < rt.reactionUntil) { rt.lastT = now; continue; }
+      rt.reactionUntil = undefined;
+      rt.reactionStarted = undefined;
       // Cancelled care can be reassigned even on the way back to the station.
       if (rt.eventId === null && !rt.entering && (!rt.path.length || rt.goingHome)) {
         const target = now >= rt.cooldownUntil
@@ -1269,6 +1272,11 @@ export function WardScreen({
         const target = events.find((e) => e.id === evId);
         if (target) {
           resolved.add(target.id);
+          if (key === "charge") {
+            rt.completedJobs = (rt.completedJobs ?? 0) + 1;
+            rt.reactionStarted = now;
+            rt.reactionUntil = now + 1014;
+          }
           setEvents((c) => c.filter((e) => e.id !== target.id));
           const gain = Math.round(8 * target.def.severity * payMult(upgrades, staffBonus));
           stats.current.points += gain;

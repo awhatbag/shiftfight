@@ -36,6 +36,10 @@ export type RollingHazard = {
 };
 
 export type StaffRuntime = {
+  /** Local presentation only: alternate Dot’s supplied success sets. */
+  completedJobs?: number;
+  reactionStarted?: number | undefined;
+  reactionUntil?: number | undefined;
   path: import("@/game/wardNav").Point[];
   eventId: number | null;
   goingHome: boolean;
