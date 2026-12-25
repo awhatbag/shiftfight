@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { COSMETIC_SLOTS, HAIR_COLORS, HAIR_TIP_COLORS, HAIRSTYLES, PPE_STYLES, PRESENTATIONS, randomCharacter, SCRUB_STYLES, SKIN_TONES, TIPS_PRESENTATION, type CosmeticSlot, type PlayerCharacter } from "@/game/character";
 import { buzz, playEquip } from "@/lib/sfx";
-import machine from "@/assets/clock-in-machine.png.asset.json";
 import plant from "@/assets/clock-in-plant.png.asset.json";
 import cross from "@/assets/clock-in-cross.png.asset.json";
-import logo from "@/assets/shift-fight-logo.png.asset.json";
+import { PunchMachine } from "./PunchMachine";
 import { Nurse } from "./Nurse";
 import { NurseSparkles, useNurseSparkles, type SparkleZone } from "./NurseSparkles";
 
@@ -87,11 +86,7 @@ export function CharacterScreen({ character, onChange, onConfirm, confirmLabel, 
         <p className="mx-3 mt-2 text-[9px] font-bold">Shoes: standard issue unless equipped in the staff shop.</p>
       </div>
       <footer className="custom-footer sticky bottom-0 z-20 mt-auto flex items-end gap-2 px-2 pb-3 pt-8">
-        <div className={`custom-machine relative shrink-0 ${punched ? "custom-punched" : ""}`} role="img" aria-label={punched ? "Time card punched" : "Time punch machine"}>
-          <div className="custom-timecard absolute"><img src={logo.url} alt="" width={80} height={36} className="w-full" /><div className="custom-barcode" />{punched && <span className="custom-card-stamp" data-punch-stamp>Clocked in<br />07:00</span>}</div>
-          <img src={machine.url} alt="" width={193} height={162} className="custom-machine-body relative w-full" />
-          <span className="custom-machine-light absolute" />
-        </div>
+        <PunchMachine punched={punched} />
         <button type="button" onClick={punchIn} disabled={punched} className={`punch-lever custom-clock-in min-w-0 flex-1 py-4 font-display font-black uppercase ${punched ? "punch-lever-down" : ""}`}>{punched ? "Clocked in 07:00 ✔" : confirmLabel ?? "Clock in & start shift ▶"}</button>
       </footer>
     </div>

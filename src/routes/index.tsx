@@ -78,7 +78,7 @@ import {
 import receptionAsset from "@/assets/title-reception.png.asset.json";
 import logoAsset from "@/assets/shift-fight-logo.png.asset.json";
 import pagerAsset from "@/assets/bonus-pager.png.asset.json";
-import punchMachineAsset from "@/assets/clock-in-machine.png.asset.json";
+import { PunchMachine } from "@/components/game/PunchMachine";
 import bedIconAsset from "@/assets/boss/bed_attack.png.asset.json";
 import { DonPortrait } from "@/components/game/DonSprite";
 
@@ -1159,13 +1159,7 @@ function Game() {
         {clockInPrompt && (
           <div className="absolute inset-0 z-[95] flex flex-col justify-center gap-3 bg-background/95 p-6 text-center">
             <button onClick={() => setClockInPrompt(false)} className="ds-btn absolute left-2.5 top-2 flex h-10 items-center px-2.5 font-display text-xs font-black uppercase">← Back</button>
-            <div role="img" aria-label="Time punch machine with timecard" className="relative mx-auto mt-8 h-24 w-24">
-              <div className="custom-timecard absolute" style={{ bottom: 72 }}>
-                <img src={logoAsset.url} alt="" width={80} height={36} className="w-full" />
-                <div className="custom-barcode" />
-              </div>
-              <img src={punchMachineAsset.url} alt="" width={193} height={162} className="custom-machine-body relative h-24 w-24 object-contain [image-rendering:pixelated]" />
-            </div>
+            <PunchMachine resume />
             <button
               onClick={() => {
                 setClockInPrompt(false);
