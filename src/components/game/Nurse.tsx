@@ -19,6 +19,8 @@ import { nonbinaryNurseFrames } from "@/game/nonbinaryNurse";
 import { cosmeticColor, TIPS_PRESENTATION, type PlayerCharacter } from "@/game/character";
 
 export type NurseDirection = "north" | "south" | "east" | "west";
+/** DON-sized gameplay canvas; atlas padding is compensated below. */
+export const NURSE_GAMEPLAY_HEIGHT = 92;
 export type NurseAction = "idle" | "walk" | "run" | "sit" | "interact" | "check";
 export type NurseExpression = "neutral" | "happy" | "concerned" | "angry" | "tired" | "surprised";
 
@@ -162,7 +164,7 @@ function NonbinaryWardNurse({ action = "idle", direction = "south", frozen = fal
   return (
     <div className={`nurse-sprite ${className}`} role="img" aria-label={`nonbinary nurse ${action}`}
       data-nurse-atlas="nonbinary" data-nurse-row={row} data-nurse-frame={frame}
-      style={{ height: "100%", aspectRatio: "160 / 220", margin: "0 auto", transform: "scale(0.77)", transformOrigin: "bottom center" }}>
+      style={{ height: "100%", aspectRatio: "160 / 220", margin: "0 auto", transform: "scale(0.9)", transformOrigin: "bottom center" }}>
       <img src={nonbinaryAtlas.url} alt="" draggable={false} style={{
         position: "absolute", width: "600%", height: "500%",
         left: `-${frame * 100}%`, top: `-${row * 100}%`, imageRendering: "pixelated",
@@ -178,7 +180,7 @@ function SuppliedWardNurse({ character = { presentation: "female" } as PlayerCha
   const atlas = character.presentation === "male" ? maleAtlas : femaleAtlas;
   return <div className={`nurse-sprite ${className}`} role="img" aria-label={`${character.presentation} nurse ${action}`}
     data-nurse-atlas={character.presentation} data-nurse-row={row} data-nurse-frame={frame}
-    style={{ height: "100%", aspectRatio: "160 / 220", margin: "0 auto", transform: "scale(0.77)", transformOrigin: "bottom center" }}>
+    style={{ height: "100%", aspectRatio: "160 / 220", margin: "0 auto", transform: "scale(0.95)", transformOrigin: "bottom center" }}>
     <img src={atlas.url} alt="" draggable={false} style={{ position: "absolute", width: "800%", height: "500%", left: `-${frame * 100}%`, top: `-${row * 100}%`, imageRendering: "pixelated" }} />
   </div>;
 }

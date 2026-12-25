@@ -27,7 +27,7 @@ import {
   type BossPhase,
 } from "@/game/bosses";
 import type { PlayerCharacter } from "@/game/character";
-import { Nurse, type NurseDirection } from "@/components/game/Nurse";
+import { Nurse, NURSE_GAMEPLAY_HEIGHT, type NurseDirection } from "@/components/game/Nurse";
 import { Button } from "@/components/ui/button";
 import supplyEmptyArt from "@/assets/boss/supply_grid_empty.png.asset.json";
 import supplyFullArt from "@/assets/boss/supply_grid_full.png.asset.json";
@@ -759,7 +759,7 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
 
           {/* nurse — the player's own sprite and appearance */}
           <div
-            className="absolute flex justify-center"
+            className="absolute flex items-end justify-center"
             data-nurse-sprite
             data-invulnerable={s.t < s.invulnerableUntil ? "true" : "false"}
             data-pillow-protected={nurseProtected(s.abilities) ? 'true' : 'false'}
@@ -772,11 +772,13 @@ export function BossBattleScreen({ boss, character, dev = false, skipIntro = fal
               opacity: s.t < s.invulnerableUntil && Math.floor(s.t/100)%2 === 0 ? 0.4 : 1,
             }}
           >
+            <div style={{ height: NURSE_GAMEPLAY_HEIGHT, width: NURSE_GAMEPLAY_HEIGHT }}>
             <Nurse
               character={character}
               moving={s.nurseMoving}
               direction={s.nurseMoving ? s.nurseDir : s.nurseThrowUntil > s.t ? "north" : s.nurseDir}
             />
+            </div>
           </div>
 
           {s.projectiles.map((shot) => {
