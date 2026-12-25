@@ -1298,16 +1298,15 @@
 .custom-footer { background: linear-gradient(transparent, var(--custom-wall) 35%); min-height: 118px; }
 .custom-machine { width: 98px; height: 88px; isolation: isolate; }
 .custom-machine-body { z-index: 2; }
-.custom-timecard { bottom: 74px; left: 30px; width: 44px; height: 58px; padding: 4px; border: 2px solid var(--custom-edge); border-radius: 0; background: var(--custom-paper); }
+.custom-card-slot { z-index: 3; bottom: 73px; left: 30px; width: 44px; height: 80px; overflow: hidden; transform: rotate(-6deg); transform-origin: bottom center; }
+.custom-timecard { bottom: -2px; left: 0; width: 44px; height: 58px; padding: 4px; border: 2px solid var(--custom-edge); border-radius: 0; background: var(--custom-paper); }
 .custom-barcode { margin-top: 5px; height: 11px; background: repeating-linear-gradient(90deg,var(--custom-edge) 0 2px, transparent 2px 4px); }
 .custom-machine-light { z-index: 3; top: 25px; left: 52px; width: 10px; height: 10px; border-radius: 50%; background: var(--punch-led); box-shadow: 0 0 8px var(--punch-led); }
 .custom-clock-in { font-size: 16px; line-height: 1.35; border-radius: 18px; margin-bottom: 5px; }
 .custom-punched .custom-timecard { animation: custom-card-punch 1.1s steps(8) both; }
-.custom-punched .custom-machine-body { animation: custom-machine-chunk .25s steps(2) .3s; }
 .custom-punched .custom-machine-light { animation: punch-blink .15s steps(1) 5; }
 .custom-card-stamp { position: absolute; inset: 16px 0 auto; color: var(--custom-red); background: var(--custom-paper); border: 1px solid var(--custom-red); font-size: 8px; text-align: center; text-transform: uppercase; font-weight: 900; animation: custom-stamp .55s steps(1) both; }
 @keyframes custom-card-punch { 0%,100% { transform: translateY(0); } 35%,65% { transform: translateY(24px); } }
-@keyframes custom-machine-chunk { 50% { transform: translateY(3px); } }
 @keyframes custom-stamp { 0%,90% { opacity: 0; } 100% { opacity: 1; } }
 @media (min-height: 850px) { .custom-stage { height: 290px; }.custom-nurse { height: 260px; }.custom-option { min-height: 76px; } }
 @media (prefers-reduced-motion: reduce) { .custom-punched *, .custom-card-stamp { animation: none !important; } }
