@@ -12,8 +12,8 @@ import nonbinaryAtlas from "@/assets/nonbinary-nurse-walk-actions.png.asset.json
 import maleAtlas from "@/assets/male-nurse-atlas.png.asset.json";
 import femaleAtlas from "@/assets/female-nurse-atlas.png.asset.json";
 import maleSeated from "@/assets/male-nurse-seated.png.asset.json";
-import femaleSeated from "@/assets/female-nurse-seated.png.asset.json";
-import nonbinarySeated from "@/assets/nonbinary-nurse-seated.png.asset.json";
+import femaleSeated from "@/assets/female-nurse-seated-clean.png.asset.json";
+import nonbinarySeated from "@/assets/nonbinary-nurse-seated-clean.png.asset.json";
 import { playerNurseFrames } from "@/game/nurseArtwork";
 import { nonbinaryNurseFrames } from "@/game/nonbinaryNurse";
 import { cosmeticColor, TIPS_PRESENTATION, type PlayerCharacter } from "@/game/character";
