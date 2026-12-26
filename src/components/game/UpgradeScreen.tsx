@@ -200,7 +200,7 @@ export function UpgradeScreen({
           <div className="mb-1 flex flex-col items-stretch gap-2">
             <div className="locker-glass p-2.5">
               <p className="font-display text-base font-black uppercase leading-none">Your nurse</p>
-              <p className="mt-1 text-[11px] leading-tight">{rank.title} · Level {rank.level}</p>
+              <p className="mt-1 text-[11px] leading-tight">{rank.title} · Rank {rank.level}</p>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--locker-navy)]">
                 <div className="h-full bg-[var(--locker-yellow)]" style={{ width: `${rank.progress * 100}%` }} />
               </div>
@@ -225,7 +225,7 @@ export function UpgradeScreen({
                 </button>
               )}
             </div>
-            <span className="locker-stars self-end px-3 py-1 font-display text-lg font-black">⭐ {points}</span>
+            <span className="locker-stars self-end px-3 py-1 font-display text-lg font-black">⭐ {points} Wages</span>
           </div>
         </div>
       </div>
@@ -319,7 +319,7 @@ export function UpgradeScreen({
           <span className="font-display shrink-0 text-xs font-black text-calm-foreground">
             {bedCount >= MAX_BEDS
               ? `${MAX_BEDS}-BED WARD!`
-              : `+1 BED AT LV${nextBedLevel ?? level}`}
+              : `+1 BED AT SHIFT NO. ${nextBedLevel ?? level}`}
           </span>
         </div>
       </div>
@@ -379,7 +379,7 @@ export function UpgradeScreen({
                           : isNew
                             ? "✨ NEW"
                             : locked
-                              ? `RESTRICTED · Lv${g.rank}`
+                              ? `RESTRICTED · Rank ${g.rank}`
                               : `⭐${g.cost}`}
                     </span>
                   </button>
@@ -422,7 +422,7 @@ export function UpgradeScreen({
                     : "locker-price",
                 )}
               >
-                {owned ? "FITTED" : isNew ? "✨ NEW" : locked ? `RESTRICTED · Lv${b.rank}` : `⭐${b.cost}`}
+                {owned ? "FITTED" : isNew ? "✨ NEW" : locked ? `RESTRICTED · Rank ${b.rank}` : `⭐${b.cost}`}
               </span>
             </button>
           );
@@ -472,7 +472,7 @@ export function UpgradeScreen({
                   : isNew
                     ? "✨ NEW"
                     : locked
-                      ? `RESTRICTED · Lv${need}`
+                      ? `RESTRICTED · Rank ${need}`
                       : full
                         ? "NO SEATS"
                         : `⭐${s.cost}`}

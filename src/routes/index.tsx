@@ -266,7 +266,7 @@ function TopBar({
             className="ds-btn ds-btn-go flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 px-3 font-display text-sm font-black uppercase drop-shadow-[0_1px_0_var(--locker-navy)]"
           >
             <span className="shrink-0 bg-[var(--locker-navy)] px-1.5 py-0.5 text-[11px] text-[var(--locker-yellow)]">
-              LV{nextBoss?.stage ?? nextLevel}
+              Shift No. {nextBoss?.stage ?? nextLevel}
             </span>
             <span className="min-w-0 truncate">{nextBoss ? `Boss · ${nextBoss.name}` : nextTitle.title}</span>
             <span className="shrink-0 animate-pulse text-base">▶</span>
@@ -852,7 +852,7 @@ function Game() {
         )}
         {debugOverlay && (
           <div className="pointer-events-none absolute left-2 top-2 z-[80] rounded-lg bg-background/85 px-2 py-1 font-mono text-[10px] leading-tight">
-            <p>lv {level} · ⭐{points} · ✨{xp}</p>
+            <p>Shift No. {level} · ⭐{points} Wages · ✨{xp} Career XP</p>
             <p>
               beds {bedCount}
               {bedOverride !== null ? "*" : ""} · events {devEvents}
@@ -1344,7 +1344,7 @@ function SaveSlotPicker({
               </span>
               <span className="block truncate text-[11px] text-muted-foreground">
                 {slot
-                  ? `Shift Lv ${slot.data.level ?? 1} · ⭐ ${slot.data.points ?? 0} · ${new Date(
+                  ? `Shift No. ${slot.data.level ?? 1} · ⭐ ${slot.data.points ?? 0} Wages · ${new Date(
                       slot.savedAt,
                     ).toLocaleDateString()}`
                   : mode === "save"

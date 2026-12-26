@@ -818,7 +818,7 @@ export function WardScreen({
     say(
       "CHALLENGE COMPLETE!",
       `${first.label} · +${first.reward.amount} ${
-        first.reward.type === "points" ? "points" : "XP"
+        first.reward.type === "points" ? "wages" : "Career XP"
       }`,
       true,
     );
@@ -1582,14 +1582,14 @@ export function WardScreen({
         setStability((s) =>
           Math.max(0, s - 6 * damageMult(upgrades) * mods.damageMult * cfg.damage),
         );
-        say("NOTHING HAPPENED", `0 points · ${ev.def.correct} was the move`, false);
+        say("NOTHING HAPPENED", `0 wages · ${ev.def.correct} was the move`, false);
       } else {
         playBad();
         stats.current.mistakes++;
         setStability((s) =>
           Math.max(0, s - 10 * damageMult(upgrades) * mods.damageMult * cfg.damage),
         );
-        say("WRONG PRIORITY", `${raw} points · ${ev.def.correct} was the move`, false);
+        say("WRONG PRIORITY", `${raw} wages · ${ev.def.correct} was the move`, false);
       }
     }
     checkObjectives();
@@ -1616,7 +1616,7 @@ export function WardScreen({
     const flunked = !perfect && score < 60;
     stats.current.points += bonus;
     stats.current.xp += 12;
-    say(perfect ? "FLAWLESS!" : "BONUS BANKED", `+${bonus} points`, true);
+    say(perfect ? "FLAWLESS!" : "BONUS BANKED", `+${bonus} wages`, true);
     setStability((s) => Math.min(100, s + (perfect ? 15 : 6)));
     const kind = mini?.kind;
     counters.current.miniDone++;
@@ -1642,7 +1642,7 @@ export function WardScreen({
     stats.current.points = Math.max(0, stats.current.points - 15);
     setStability((s) => Math.max(0, s - 5));
     donSay("struggling", true);
-    say("ABANDONED", "-15 points. The DON noticed.", false);
+    say("ABANDONED", "-15 wages. The DON noticed.", false);
   }
 
   return (

@@ -37,10 +37,10 @@ export function LadderScreen({
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto p-4">
-      <h2 className="font-display text-2xl font-black uppercase">🪜 Level Ladder</h2>
+      <h2 className="font-display text-2xl font-black uppercase">🪜 Shift Ladder</h2>
 
       <p className="text-[11px] text-muted-foreground">
-        Replay any shift you've reached. New sections of the hospital open after Level 10.
+        Replay any shift you've reached. New sections of the hospital open after Shift No. 10.
       </p>
 
       {ladder.map(({ ward, unlocked, levels }) => (
@@ -64,7 +64,7 @@ export function LadderScreen({
                 ? "OPEN"
                 : ward.status === "planned"
                   ? "COMING SOON"
-                  : `LV${ward.unlockAt}`}
+                  : `Shift No. ${ward.unlockAt}`}
             </span>
           </div>
 
@@ -106,7 +106,7 @@ export function LadderScreen({
             </div>
           ) : (
             <p className="mt-3 rounded-xl border-2 border-dashed border-border p-2 text-[11px] text-muted-foreground">
-              Levels {ward.from}–{ward.to} · up to {ward.maxBeds} beds. This section is being
+              Shifts {ward.from}–{ward.to} · up to {ward.maxBeds} beds. This section is being
               built — finish Ward A first.
             </p>
           )}
@@ -132,7 +132,7 @@ export function LadderScreen({
                   Boss · {b.title}
                 </span>
                 <span className="block truncate text-[11px] text-muted-foreground">
-                  {open ? `${b.name}, ${b.role}${beaten ? " · defeated" : ""}` : `Clear Level ${b.afterLevel} to face ${b.name}`}
+                  {open ? `${b.name}, ${b.role}${beaten ? " · defeated" : ""}` : `Clear Shift No. ${b.afterLevel} to face ${b.name}`}
                 </span>
               </span>
               {open && (

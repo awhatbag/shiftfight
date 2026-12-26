@@ -110,7 +110,7 @@ export const GEAR_ITEMS: GearItem[] = [
     category: "ppe",
     name: "Coffee",
     icon: "☕",
-    blurb: "One very determined cuppa. Walk 8% faster; earn 5% more XP.",
+    blurb: "One very determined cuppa. Walk 8% faster; earn 5% more Career XP.",
     cost: 2400,
     effects: { travelMult: 0.92, xpMult: 1.05 },
   },

@@ -234,10 +234,10 @@ function NurseSection({ api }: { api: DevApi }) {
 export const DEV_CATEGORIES: Category[] = [
   {
     key: "levels",
-    name: "Levels",
+    name: "Shifts",
     icon: "🎚️",
     render: (api) => (
-      <Row label="Jump to level">
+      <Row label="Jump to shift no.">
         <div className="grid grid-cols-5 gap-2">
           {Array.from({ length: MAX_LEVEL }, (_, i) => i + 1).map((l) => (
             <Chip key={l} active={api.level === l} onClick={() => api.setLevel(l)}>
@@ -362,7 +362,7 @@ export const DEV_CATEGORIES: Category[] = [
     icon: "📈",
     render: (api) => (
       <div className="space-y-3">
-        <Row label={`Points (${api.points})`}>
+        <Row label={`Wages (${api.points})`}>
           <div className="grid grid-cols-4 gap-2">
             {[100, 1000, 10000].map((n) => (
               <Chip key={n} onClick={() => api.addPoints(n)}>
@@ -372,7 +372,7 @@ export const DEV_CATEGORIES: Category[] = [
             <Chip onClick={() => api.addPoints(-api.points)}>Zero</Chip>
           </div>
         </Row>
-        <Row label={`XP (${api.xp})`}>
+        <Row label={`Career XP (${api.xp})`}>
           <div className="grid grid-cols-4 gap-2">
             {[50, 500, 5000].map((n) => (
               <Chip key={n} onClick={() => api.addXp(n)}>
@@ -520,7 +520,7 @@ export const DEV_CATEGORIES: Category[] = [
     icon: "📖",
     render: (api) => (
       <div className="space-y-2">
-        <Row label={`Story title for level ${api.level}`}>
+        <Row label={`Story title for shift no. ${api.level}`}>
           <p className="rounded-2xl border-2 border-border bg-card p-3 text-sm font-bold">
             “{shiftTitle(api.level).title}” — {shiftTitle(api.level).lead}
           </p>
@@ -533,7 +533,7 @@ export const DEV_CATEGORIES: Category[] = [
                 onClick={() => api.setLevel(Number(lvl))}
                 className="chunky-press block w-full rounded-xl border-2 border-border bg-card p-2 text-left text-[11px]"
               >
-                <span className="font-display font-black uppercase">Lv{lvl} · {t.title}</span>
+                <span className="font-display font-black uppercase">Shift No. {lvl} · {t.title}</span>
               </button>
             ))}
           </div>
@@ -653,7 +653,7 @@ export const DEV_CATEGORIES: Category[] = [
     icon: "🏨",
     render: (api) => (
       <div className="space-y-3">
-        <Row label={`Highest level reached (${api.highestLevel})`}>
+        <Row label={`Highest shift reached (${api.highestLevel})`}>
           <div className="grid grid-cols-5 gap-2">
             {[1, 3, 5, 8, 10].map((n) => (
               <Chip key={n} onClick={() => api.setHighestLevel(n)}>
@@ -662,7 +662,7 @@ export const DEV_CATEGORIES: Category[] = [
             ))}
           </div>
         </Row>
-        <Row label="Level ladder">
+        <Row label="Shift ladder">
           <Chip onClick={api.openLadder}>Open ladder screen</Chip>
         </Row>
         <Row label={`Wards (${WARDS.length}) · current: ${api.wardId}`}>
@@ -675,7 +675,7 @@ export const DEV_CATEGORIES: Category[] = [
                 <span className="font-display font-black uppercase">
                   {w.ward.icon} {w.ward.name}
                 </span>{" "}
-                · Lv{w.ward.from}–{w.ward.to} ·{" "}
+                · Shifts {w.ward.from}–{w.ward.to} ·{" "}
                 {w.ward.status === "live"
                   ? w.unlocked
                     ? "PLAYABLE"
@@ -735,9 +735,9 @@ function DebugPanel({ api, ui }: { api: DevApi; ui: DevUi }) {
       </Row>
       <Row label="Current state">
         <div className="rounded-2xl border-2 border-border bg-card p-3 font-mono text-xs">
-          <p>level: {api.level}</p>
-          <p>points: {api.points}</p>
-          <p>xp: {api.xp}</p>
+          <p>shift no.: {api.level}</p>
+          <p>wages: {api.points}</p>
+          <p>career xp: {api.xp}</p>
           <p>
             beds: {api.bedCount} {api.bedOverride !== null ? "(forced)" : "(auto)"}
           </p>
@@ -797,7 +797,7 @@ export function DevMode({ api, onClose }: { api: DevApi; onClose: () => void }) 
           <MiniGameIntro game={active} onStart={() => setMiniReady(true)} />
         )}
         <div className="absolute inset-x-0 bottom-0 z-[60] flex items-center gap-2 border-t-2 border-border bg-card px-3 pb-4 pt-3">
-          <span className="font-display text-xs font-black uppercase">Dev · lvl</span>
+          <span className="font-display text-xs font-black uppercase">Dev · difficulty</span>
           <input
             type="range"
             min={0}

@@ -33,7 +33,7 @@ export function FiredScreen({
         Luckily, another hospital is hiring. 🏥
       </p>
       <p className="text-xs text-muted-foreground">
-        You keep your points, XP, upgrades and team. Fresh badge, fresh start at{" "}
+        You keep your wages, Career XP, upgrades and team. Fresh badge, fresh start at{" "}
         {JOB_SECURITY_REHIRE}% job security.
       </p>
 

@@ -23,7 +23,7 @@ export class GameErrorBoundary extends Component<
         <h2 className="pixel-count text-2xl">{this.props.screen === "ward" ? "Ward interrupted!" : "Cupboard jammed!"}</h2>
         <p className="text-sm font-bold">{this.props.screen === "ward"
           ? "This shift couldn't continue. Your previously saved progress is unchanged."
-          : "The shop couldn't be displayed. Your current points and equipment are still kept."}</p>
+          : "The shop couldn't be displayed. Your current wages and equipment are still kept."}</p>
         <Button onClick={this.props.onReturn} className="chunky chunky-press h-auto w-full py-4 font-display text-lg font-black uppercase">Return to title →</Button>
       </div>
     );

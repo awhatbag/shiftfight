@@ -34,10 +34,10 @@ export function MiniGameIntro({
       {reward !== undefined && (
         <div className="w-full">
           <p className="font-display rounded-2xl bg-[image:var(--gradient-gold)] py-2 text-xl font-black text-gold-foreground">
-            Reward: up to +{reward} ⭐
+            Reward: up to +{reward} ⭐ Wages
           </p>
           <p className="font-display mt-1 text-sm font-black uppercase text-calm-foreground">
-            + 12 ✨ XP for finishing it
+            + 12 ✨ Career XP for finishing it
           </p>
         </div>
       )}

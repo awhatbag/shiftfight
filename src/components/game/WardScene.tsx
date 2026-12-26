@@ -62,7 +62,7 @@ export function WardScene({ level, levelName, beds, events, flash, selected, nur
         const staffKey = index > 0 ? staff[index - 1] : undefined; const runtime = staffKey ? staffRuntime[staffKey] : undefined;
         const occupied = index === 0 ? !walking && nurseHereBed === null && !nurseStanding : !!staffKey && !!runtime && runtime.enterAt === undefined && !runtime.eventId && !runtime.path.length;
         return occupied ? null : <img key={index} src={art.src} alt="" aria-hidden="true" draggable={false} className="absolute" style={{ left: `${art.left * 100}%`, top: `${art.top * 100}%`, width: `${art.width * 100}%`, height: `${art.height * 100}%` }}/>;
-      })}</div></div><div className="absolute bottom-[17%] left-1/2 w-[22%] -translate-x-1/2 text-center text-primary-foreground"><p className="font-display truncate text-[9px] font-black uppercase leading-none">Lv {level}</p><p className="font-display truncate text-[6px] font-black uppercase leading-none">{levelName}</p></div></button>
+      })}</div></div><div className="absolute bottom-[17%] left-1/2 w-[22%] -translate-x-1/2 text-center text-primary-foreground"><p className="font-display truncate text-[9px] font-black uppercase leading-none">Shift No. {level}</p><p className="font-display truncate text-[6px] font-black uppercase leading-none">{levelName}</p></div></button>
       <div className="pointer-events-none absolute inset-0" aria-label="Five station chairs">{Array.from({ length: 5 }, (_, index) => {
         const staffKey = index > 0 ? staff[index - 1] : undefined;
         const info = staffKey ? STAFF.find((member) => member.key === staffKey) : undefined;

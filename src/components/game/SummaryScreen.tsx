@@ -93,23 +93,23 @@ export function SummaryScreen({
       <div className="reward-summary-band border-y-2 border-border py-3 text-center">
         <p className="pixel-count text-4xl">Shift complete!</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className={stage >= 1 ? "reward-reveal" : "opacity-0"}><p className="font-display text-2xl font-black">+{stats.points} ⭐</p><p className="text-[10px] uppercase text-muted-foreground">Points earned</p></div>
-          <div className={stage >= 2 ? "reward-reveal" : "opacity-0"}><p className="font-display text-2xl font-black">+{reward.xpEarned} ✨</p><p className="text-[10px] uppercase text-muted-foreground">XP earned</p></div>
+          <div className={stage >= 1 ? "reward-reveal" : "opacity-0"}><p className="font-display text-2xl font-black">+{stats.points} ⭐</p><p className="text-[10px] uppercase text-muted-foreground">Wages earned</p></div>
+          <div className={stage >= 2 ? "reward-reveal" : "opacity-0"}><p className="font-display text-2xl font-black">+{reward.xpEarned} ✨</p><p className="text-[10px] uppercase text-muted-foreground">Career XP earned</p></div>
           <div className={stage >= 3 ? "reward-reveal" : "opacity-0"}><p className="font-display text-2xl font-black">x{stats.maxCombo} 🔥</p><p className="text-[10px] uppercase text-muted-foreground">Best combo</p></div>
           <div className={stage >= 4 ? "reward-reveal" : "opacity-0"}><p className="font-display text-2xl font-black">{stats.objectives.filter((o) => o.done).length}/{stats.objectives.length} ✅</p><p className="text-[10px] uppercase text-muted-foreground">Challenges</p></div>
         </div>
-        <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted" aria-label={`${shownXp} total XP`}><div className="h-full rounded-full bg-calm transition-[width] duration-1000 ease-out" style={{ width: `${shownRank.progress * 100}%` }} /></div>
-        <p className="mt-1 font-display text-[11px] font-black uppercase">{shownXp} XP · {shownRank.title}</p>
+        <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted" aria-label={`${shownXp} total Career XP`}><div className="h-full rounded-full bg-calm transition-[width] duration-1000 ease-out" style={{ width: `${shownRank.progress * 100}%` }} /></div>
+        <p className="mt-1 font-display text-[11px] font-black uppercase">{shownXp} Career XP · {shownRank.title}</p>
         {achievement && stage >= 4 && <p className="reward-reveal mt-2 text-xs font-bold text-calm-foreground">{achievement}</p>}
       </div>
 
-      {stage === 5 && <div className="pointer-events-auto fixed inset-0 z-[90] grid place-items-center bg-background/85 p-5 backdrop-blur-sm" aria-live="assertive"><div className="reward-unlock relative w-full max-w-sm border-y-4 border-gold bg-card py-5 text-center shadow-2xl"><p className="pixel-count text-center text-6xl">Level up!</p><p className="pixel-count mt-2 text-center text-3xl">Nurse Lv {reward.afterRank.level}</p><p className="mt-2 text-center font-display text-sm font-black uppercase">{reward.afterRank.title}</p><button onClick={() => setStage(reward.unlocks.length ? 6 : 7)} className="chunky chunky-press mt-4 rounded-2xl bg-primary px-6 py-3 font-display text-base font-black uppercase text-primary-foreground">Continue ▶</button></div></div>}
+      {stage === 5 && <div className="pointer-events-auto fixed inset-0 z-[90] grid place-items-center bg-background/85 p-5 backdrop-blur-sm" aria-live="assertive"><div className="reward-unlock relative w-full max-w-sm border-y-4 border-gold bg-card py-5 text-center shadow-2xl"><p className="pixel-count text-center text-6xl">Rank up!</p><p className="pixel-count mt-2 text-center text-3xl">Nurse Rank {reward.afterRank.level}</p><p className="mt-2 text-center font-display text-sm font-black uppercase">{reward.afterRank.title}</p><button onClick={() => setStage(reward.unlocks.length ? 6 : 7)} className="chunky chunky-press mt-4 rounded-2xl bg-primary px-6 py-3 font-display text-base font-black uppercase text-primary-foreground">Continue ▶</button></div></div>}
       {stage === 6 && reward.unlocks.length > 0 && <div className="pointer-events-auto fixed inset-0 z-[90] grid place-items-center bg-background/85 p-5 backdrop-blur-sm"><div className="reward-unlock w-full max-w-sm border-y-4 border-gold bg-card py-5 text-center shadow-2xl"><p className="pixel-count text-5xl">New unlock!</p><div className="mt-4 space-y-1 px-4">{reward.unlocks.map((unlock) => <p key={unlock} className="font-display text-base font-black uppercase">{unlock}</p>)}</div><button onClick={() => setStage(7)} className="chunky chunky-press mt-4 rounded-2xl bg-primary px-6 py-3 font-display text-base font-black uppercase text-primary-foreground">Continue ▶</button></div></div>}
 
       <div className="grid grid-cols-2 gap-2">
         {[
-          { k: "⭐", v: stats.points, l: "Points (shop)" },
-          { k: "✨", v: stats.xp, l: "XP (nurse)" },
+          { k: "⭐", v: stats.points, l: "Wages (shop)" },
+          { k: "✨", v: stats.xp, l: "Career XP" },
         ].map((s) => (
           <div
             key={s.l}
@@ -124,8 +124,8 @@ export function SummaryScreen({
 
       <div className="grid grid-cols-2 gap-2">
         {[
-          { k: "⭐", v: totalPoints, l: "Total points" },
-          { k: "✨", v: totalXp, l: "Total XP" },
+          { k: "⭐", v: totalPoints, l: "Total wages" },
+          { k: "✨", v: totalXp, l: "Total Career XP" },
         ].map((s) => (
           <div key={s.l} className="rounded-2xl border-2 border-border bg-card p-2 text-center">
             <p className="text-lg">{s.k}</p>
