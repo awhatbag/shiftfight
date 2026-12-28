@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Extend seated artwork with supplied solid bottom-edge pixels and reveal Priya’s existing legs; retain original sizing/anchors and upward bob, clip below the desk. All three players and full station checked on phone/wider desktop; 157 tests passed.
+
 - [x] Raise only the seated playable nurse; restore Dot’s seated ponytail and atlas sitting cell, widen her shop portrait, inspect all 26 used cells. Phone checks passed for all three nurses and desktop female; 157 tests passed.
 
 - [x] Replace supplied male/female/Priya/Dot walking and seated art with consistent pixel sampling. Live checks passed for all player poses/seating, male/female boss walking, Priya/Dot ward entry and Dot celebration after actual care; 157 tests passed and build OK.

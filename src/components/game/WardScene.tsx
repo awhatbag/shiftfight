@@ -65,7 +65,7 @@ export function WardScene({ level, levelName, beds, events, flash, selected, nur
         const occupied = index === 0 ? !walking && nurseHereBed === null && !nurseStanding : !!staffKey && !!runtime && runtime.enterAt === undefined && !runtime.eventId && !runtime.path.length;
         return occupied ? null : <img key={index} src={art.src} alt="" aria-hidden="true" draggable={false} className="absolute" style={{ left: `${art.left * 100}%`, top: `${art.top * 100}%`, width: `${art.width * 100}%`, height: `${art.height * 100}%` }}/>;
       })}</div></div><div className="absolute bottom-[17%] left-1/2 w-[22%] -translate-x-1/2 text-center text-primary-foreground"><p className="font-display truncate text-[9px] font-black uppercase leading-none">Shift No. {level}</p><p className="font-display truncate text-[6px] font-black uppercase leading-none">{levelName}</p></div></button>
-      <div className="pointer-events-none absolute inset-0" aria-label="Five station chairs">{Array.from({ length: 5 }, (_, index) => {
+      <div className="pointer-events-none absolute inset-0 [container-type:size]" aria-label="Five station chairs"><div className="absolute inset-0" style={{ clipPath: "inset(0 0 max(0px, calc(50% - min(15.5cqw, 31cqh))) 0)" }}>{Array.from({ length: 5 }, (_, index) => {
         const staffKey = index > 0 ? staff[index - 1] : undefined;
         const info = staffKey ? STAFF.find((member) => member.key === staffKey) : undefined;
         const runtime = staffKey ? staffRuntime[staffKey] : undefined;
@@ -76,7 +76,7 @@ export function WardScene({ level, levelName, beds, events, flash, selected, nur
         // Lift both outer seated sprites above the curved rim without moving chair/tap or walking anchors.
         const bobStyle = { animationDelay: `${-index * 0.37}s` };
         return <button key={index} onClick={() => staffKey ? onTapStaff(staffKey) : onGoStation()} aria-label={staffKey ? `Send ${info?.name ?? "staff"}` : index === 0 ? "Nurse chair" : "Empty chair"} className={cn("pointer-events-auto absolute grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center text-xl", activated && "animate-throb rounded-full ring-4 ring-alarm/30")} style={{ left: `${chair.x * 100}%`, top: `${chair.y * 100}%` }}><span style={seated && (index === 0 || index === 4) ? { transform: "translateY(-8px)" } : undefined}>{seated && hasStaffArt(staffKey) ? <span className="desk-bob block h-[44px]" style={bobStyle}><StaffSitting staffKey={staffKey}/></span> : <span className="grid h-12 w-12 place-items-center">{playerSeated ? <span className="desk-bob block h-[44px]" style={bobStyle}><Nurse character={character} action="sit" direction="north"/></span> : seated && info ? <span className="desk-bob block" style={bobStyle}>{info.icon}</span> : ""}</span>}</span></button>;
-      })}</div>
+      })}</div></div>
     </div>
     {/* Separate the rear desk from the front counter; both reuse the original artwork. */}
     <div data-station-layer="rear" className="pointer-events-none absolute" style={{ left: `${STATION_FRAME.x * 100}%`, top: `${STATION_FRAME.y * 100}%`, width: `${STATION_FRAME.width * 100}%`, height: `${STATION_FRAME.height * 100}%`, zIndex: 18, clipPath: "polygon(0% 0%, 100% 0%, 100% 24%, 0% 24%)" }}><img src={nursesStationAsset} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 h-full w-full object-contain"/></div>

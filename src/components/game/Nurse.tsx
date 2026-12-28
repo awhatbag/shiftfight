@@ -11,9 +11,9 @@ import previewSkin from "@/assets/gold-standard-skin.png.asset.json";
 import nonbinaryAtlas from "@/assets/nonbinary-nurse-walk-actions.png.asset.json";
 import maleAtlas from "@/assets/male-nurse-atlas.png.asset.json";
 import femaleAtlas from "@/assets/female-nurse-atlas.png.asset.json";
-import maleSeated from "@/assets/male-nurse-seated.png.asset.json";
-import femaleSeated from "@/assets/female-nurse-seated-clean.png.asset.json";
-import nonbinarySeated from "@/assets/nonbinary-nurse-seated-clean.png.asset.json";
+import maleSeated from "@/assets/male-nurse-seated-desk-filled.png.asset.json";
+import femaleSeated from "@/assets/female-nurse-seated-clean-desk-filled.png.asset.json";
+import nonbinarySeated from "@/assets/nonbinary-nurse-seated-clean-desk-filled.png.asset.json";
 import { playerNurseFrames } from "@/game/nurseArtwork";
 import { nonbinaryNurseFrames } from "@/game/nonbinaryNurse";
 import { cosmeticColor, TIPS_PRESENTATION, type PlayerCharacter } from "@/game/character";
@@ -148,7 +148,9 @@ export function Nurse({
 
   if (action === "sit") {
     const seated = character.presentation === "male" ? maleSeated : character.presentation === "female" ? femaleSeated : nonbinarySeated;
-    return <img src={seated.url} alt={`${character.presentation} nurse sitting`} data-nurse-seated={character.presentation} draggable={false} className={`block h-full w-auto ${className}`} style={{ imageRendering: "pixelated", margin: "0 auto" }} />;
+    const originalHeight = character.presentation === "male" ? 204 : character.presentation === "female" ? 198 : 201;
+    // The original canvas still owns sizing; added pixels overflow only below the counter.
+    return <span className={`relative block h-full ${className}`} style={{ aspectRatio: `180 / ${originalHeight}`, margin: "0 auto" }}><img src={seated.url} alt={`${character.presentation} nurse sitting`} data-nurse-seated={character.presentation} draggable={false} className="absolute left-0 top-0 w-full max-w-none" style={{ imageRendering: "pixelated" }} /></span>;
   }
   if (character.presentation === "nonbinary") {
     return <NonbinaryWardNurse action={action} direction={direction} frozen={frozen} className={className} />;

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import barrySheet from "@/assets/barry-ward-sprites.png.asset.json";
-import barrySitting from "@/assets/barry-sitting.png.asset.json";
+import barrySitting from "@/assets/barry-sitting-desk-filled.png.asset.json";
 import priyaSheet from "@/assets/priya-nurse-atlas.png.asset.json";
 import priyaSitting from "@/assets/priya-nurse-seated.png.asset.json";
 import dotSheet from "@/assets/dot-nurse-atlas-restored.png.asset.json";
-import dotSitting from "@/assets/dot-nurse-seated-restored.png.asset.json";
+import dotSitting from "@/assets/dot-nurse-seated-restored-desk-filled.png.asset.json";
 import { PRIYA_WALK, DOT_WALK, dotReactionFrame } from "@/game/nurseArtwork";
 import type { Point } from "@/game/wardNav";
 import { STAFF_ATTEND_FRAME_MS, STAFF_STRIDE_LEN, staffAnimationFrame, strideFrame } from "@/game/staffAnimation";
@@ -43,10 +43,11 @@ export function StaffSitting({ staffKey }: { staffKey: string }) {
   const art = STAFF_ART[staffKey];
   if (!art) return null;
   // Priya's supplied pose includes legs; show the same head/torso scale behind the desk.
-  if (staffKey === "student") return <span className="block h-full overflow-hidden"><img src={art.sitting} alt="" aria-hidden="true" draggable={false} style={{ height: "160%", width: "auto", imageRendering: "pixelated" }} /></span>;
+  if (staffKey === "student") return <span className="block h-full"><img src={art.sitting} alt="" aria-hidden="true" draggable={false} style={{ height: "160%", width: "auto", imageRendering: "pixelated" }} /></span>;
   // Barry's narrower seated art is shown 10% smaller, bottom-anchored in the same slot.
   const scale = staffKey === "hca" ? 0.9 : 1;
-  return <img src={art.sitting} alt="" aria-hidden="true" className="block h-full w-auto" style={{ transform: `scale(${scale})`, transformOrigin: "50% 100%", imageRendering: "pixelated" }} draggable={false} />;
+  // Keep the pre-extension dimensions and anchor, allowing only lower pixels to overflow.
+  return <span className="relative block h-full" style={{ aspectRatio: staffKey === "hca" ? "870 / 816" : "210 / 166", transform: `scale(${scale})`, transformOrigin: "50% 100%" }}><img src={art.sitting} alt="" aria-hidden="true" className="absolute left-0 top-0 w-full max-w-none" style={{ imageRendering: "pixelated" }} draggable={false} /></span>;
 }
 
 /** Staff walking the ward or attending at a bedside. Position comes from the shared staff runtime. */
