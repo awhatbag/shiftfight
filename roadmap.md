@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Raise only the seated playable nurse; restore Dot’s seated ponytail and atlas sitting cell, widen her shop portrait, inspect all 26 used cells. Phone checks passed for all three nurses and desktop female; 157 tests passed.
+
 - [x] Replace supplied male/female/Priya/Dot walking and seated art with consistent pixel sampling. Live checks passed for all player poses/seating, male/female boss walking, Priya/Dot ward entry and Dot celebration after actual care; 157 tests passed and build OK.
 
 - [x] Tidy title/save screens with supplied icons and top-left Back. Phone-sized live checks passed for menu-only settings, both saved-game screens, touch/wheel scrolling, bed taps after swiping and a lower bed revealed above the patient card; no browser errors. All 151 tests passed; build OK.
