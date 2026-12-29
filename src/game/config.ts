@@ -2166,6 +2166,12 @@ export const STAFF_BEHAVIOUR: Record<
 export type Quirk = { label: string; pts: number };
 
 const QUIRKS: Quirk[] = [
+  { label: "Tea achieved room temperature", pts: 0 },
+  { label: "Printer made a noise. No further updates.", pts: 0 },
+  { label: "Moved a clipboard to another clipboard", pts: 0 },
+  { label: "Discussed the weather with a thermometer", pts: 0 },
+  { label: "Counted the biscuits. Recount required.", pts: 0 },
+  { label: "Nodded wisely at the handover board", pts: 0 },
   { label: "Found a pen that actually works", pts: 40 },
   { label: "Drank an entire hot tea", pts: 60 },
   { label: "Tea went cold. Again.", pts: -35 },
@@ -2282,8 +2288,30 @@ const QUIRKS: Quirk[] = [
   { label: "Left the ward better than you found it", pts: 85 },
 ];
 
-export function rollQuirks(count = 3): Quirk[] {
-  return [...QUIRKS].sort(() => Math.random() - 0.5).slice(0, count);
+/** Three distinct jokes: neutral overall, or a catch-up bonus after a poor shift. */
+export function rollQuirks(stars: number, collapsed = false): Quirk[] {
+  const poor = collapsed || stars <= 2;
+  const shuffled = [...QUIRKS];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const a = shuffled[i]!;
+    shuffled[i] = shuffled[j]!;
+    shuffled[j] = a;
+  }
+  // Bounded search, never random retries: negative jokes remain eligible.
+  for (let i = 0; i < shuffled.length - 2; i++) {
+    for (let j = i + 1; j < shuffled.length - 1; j++) {
+      for (let k = j + 1; k < shuffled.length; k++) {
+        const a = shuffled[i]!;
+        const b = shuffled[j]!;
+        const c = shuffled[k]!;
+        const total = a.pts + b.pts + c.pts;
+        if (poor ? total > 0 : total === 0) return [a, b, c];
+      }
+    }
+  }
+  // Registry-safe fallback if its numeric values are changed later.
+  return shuffled.filter((q) => poor ? q.pts > 0 : q.pts === 0).slice(0, 3);
 }
 
 /* ------------------------------------------------------------------ */

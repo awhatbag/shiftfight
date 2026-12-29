@@ -35,6 +35,7 @@ import {
   MAX_LEVEL,
   MAX_STAFF,
   nurseRank,
+  rollQuirks,
   shuffledPatientNames,
   STAFF,
   type Upgrades,
@@ -555,6 +556,31 @@ function Game() {
   const staffBonus = mods.payBonus;
 
   function endShiftNow(s: ShiftStats) {
+    /** the DON reviews the shift using the stats the game already tracks */
+    const r = reviewShift(
+      {
+        helped: s.helped,
+        handled: s.handled,
+        mistakes: s.mistakes,
+        miniGames: s.miniGames,
+        miniFailed: s.miniFailed,
+        miniAbandoned: s.miniAbandoned,
+        overdue: s.overdue,
+        collapsed: s.collapsed,
+        objectivesDone: s.objectives.filter((o) => o.done).length,
+        donVisited: s.donVisited,
+        donAnnoyed: s.donAnnoyed,
+        catastrophe: s.catastrophe ?? null,
+        finalStability: s.finalStability,
+      },
+      jobSecurity,
+    );
+    const quirks = rollQuirks(r.stars, s.collapsed);
+    s = {
+      ...s,
+      quirks,
+      points: s.points + Math.round(quirks.reduce((sum, q) => sum + q.pts, 0) * 0.3),
+    };
     setLast(s);
     const nextPoints = points + s.points;
     const nextXp = xp + Math.round(s.xp * mods.xpMult);
@@ -585,25 +611,6 @@ function Game() {
       unlocks: unlocksBetween(xp, nextXp, level, nextLevel),
     });
     setFreshUnlocks(freshUnlockKeys(xp, nextXp));
-    /** the DON reviews the shift using the stats the game already tracks */
-    const r = reviewShift(
-      {
-        helped: s.helped,
-        handled: s.handled,
-        mistakes: s.mistakes,
-        miniGames: s.miniGames,
-        miniFailed: s.miniFailed,
-        miniAbandoned: s.miniAbandoned,
-        overdue: s.overdue,
-        collapsed: s.collapsed,
-        objectivesDone: s.objectives.filter((o) => o.done).length,
-        donVisited: s.donVisited,
-        donAnnoyed: s.donAnnoyed,
-        catastrophe: s.catastrophe ?? null,
-        finalStability: s.finalStability,
-      },
-      jobSecurity,
-    );
     setReview(r);
     setJobSecurity(r.after);
     /* only an automatic catastrophe that actually started counts; Dev Mode runs are ordinary */

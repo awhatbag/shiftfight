@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Balance comedic shift modifiers to zero for 3–5 stars and positive for 1–2 stars/collapse; retain negative jokes and add six neutral jokes. All 167 tests passed and build OK; full live-shift playthrough not checked.
+
 - [x] Extend seated artwork with supplied solid bottom-edge pixels and reveal Priya’s existing legs; retain original sizing/anchors and upward bob, clip below the desk. All three players and full station checked on phone/wider desktop; 157 tests passed.
 
 - [x] Raise only the seated playable nurse; restore Dot’s seated ponytail and atlas sitting cell, widen her shop portrait, inspect all 26 used cells. Phone checks passed for all three nurses and desktop female; 157 tests passed.

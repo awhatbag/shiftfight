@@ -60,7 +60,6 @@ import {
   payMult,
   randomPauseLine,
   rollOutcomes,
-  rollQuirks,
   callTtlMs,
   urgencyOf,
   type ActionKind,
@@ -830,12 +829,6 @@ export function WardScreen({
       ended.current = true;
       stats.current.collapsed = collapsed;
       stats.current.finalStability = collapsed ? 0 : stabilityRef.current;
-      stats.current.quirks = rollQuirks(3);
-      stats.current.points = Math.max(
-        0,
-        stats.current.points +
-          Math.round(stats.current.quirks.reduce((a, q) => a + q.pts, 0) * 0.3),
-      );
       stats.current.objectives = objectivesRef.current;
       /* clear the shift song so the end-of-shift whistle plays on its own */
       stopMusic("ward");

@@ -238,7 +238,7 @@ export function SummaryScreen({
             <span
               className={quirk.pts >= 0 ? "font-display font-black text-calm-foreground" : "font-display font-black text-alarm"}
             >
-              {quirk.pts >= 0 ? "+" : ""}{quirk.pts}
+              {quirk.pts > 0 ? "+" : ""}{quirk.pts}
             </span>
           </div>
         ))}
