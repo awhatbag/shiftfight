@@ -2039,6 +2039,25 @@ export function levelConfig(levelRaw: number): LevelConfig {
   };
 }
 
+/** Critical calls remain urgent, but a long walk cannot make them impossible. */
+export const CRITICAL_MIN_TTL_MS = 6000;
+
+/** One pure countdown rule shared by ordinary and catastrophe patient calls. */
+export function callTtlMs(
+  def: EventDef,
+  upgrades: Upgrades,
+  mods: Effects,
+  cfg: LevelConfig,
+  heat: number,
+): number {
+  const urgency = urgencyOf(def);
+  const responseMult = ttlMult(upgrades) * mods.ttlMult;
+  const ttl = def.ttl * responseMult * URGENCY_META[urgency].mult * cfg.timeMult * (1 - heat * 0.18);
+  return urgency === "critical"
+    ? Math.max(ttl, CRITICAL_MIN_TTL_MS * responseMult)
+    : ttl;
+}
+
 /* ------------------------------------------------------------------ */
 /* STAFF BEHAVIOUR                                                     */
 /* ------------------------------------------------------------------ */

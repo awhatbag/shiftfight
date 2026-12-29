@@ -61,7 +61,7 @@ import {
   randomPauseLine,
   rollOutcomes,
   rollQuirks,
-  ttlMult,
+  callTtlMs,
   urgencyOf,
   type ActionKind,
   type EventDef,
@@ -506,7 +506,7 @@ export function WardScreen({
 
   /** one countdown rule for every patient call, ordinary or catastrophe */
   const callTtl = (def: Parameters<typeof urgencyOf>[0], heat: number) =>
-    def.ttl * ttlMult(upgrades) * mods.ttlMult * URGENCY_META[urgencyOf(def)].mult * cfg.timeMult * (1 - heat * 0.18);
+    callTtlMs(def, upgrades, mods, cfg, heat);
 
   /* Catastrophe timers live outside React effect cleanup so that a phase
      change can never cancel the timer that ends the phase. */
