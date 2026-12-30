@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "run_id": "01a2c626-18dd-7b2f-92b8-74764ab7ad55",
+  "refreshed_at": "2026-12-30T08:53:16.757185077Z",
+  "nudged_at": "2026-12-30T08:30:18.877Z",
+  "title": "Next steps to more players laughing through ward shifts",
+  "period": "23 to 30 December 2026",
+  "window": {
+    "from": "2026-12-23",
+    "to": "2026-12-30",
+    "visits": 0
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "shift-gameplay-video",
+      "lane": "reach",
+      "title": "Make a short video of a chaotic ward shift",
+      "status": "open",
+      "problem": "Newcomers can't see the chaos before they press play",
+      "cause": "The game's fun is geese, avocados and ringing bells in motion, but nothing shows a shift to people who haven't started one yet.",
+      "kind": "feature",
+      "source": "video",
+      "target": {
+        "metric": "Shifts played through to the summary screen each day",
+        "baseline": 0,
+        "window_days": 14
+      },
+      "cta": "Make a shift video",
+      "change": "Make a 20-second clip of a frantic shift for the title screen and posts, so people see the joke.",
+      "message": "Make a short, funny video of a chaotic Shift Fight! ward shift that I can put on the title screen and share in posts, using the game's own artwork. The game had 0 visits in the last 7 days. Step shift-gameplay-video in .lovable/north-star/next-steps.json.",
+      "context": "0 visits in 2026-12-23 to 2026-12-30. The app has no video yet. Project memory says to use supplied artwork directly, never redraw or generate sprites. Use the video-router skill; a video spends credits."
+    },
+    {
+      "id": "one-rank-rule-for-unlocks",
+      "lane": "polish",
+      "title": "Make the shift summary and the Shop agree on unlocks",
+      "status": "open",
+      "problem": "Players could be told an upgrade is unlocked that the Shop still locks",
+      "cause": "The shift summary and the Shop each work out rank unlocks on their own, so one change can make the summary promise an item the Shop shows as RESTRICTED.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Align unlocks with the Shop",
+      "change": "Make the summary, NEW badges and Shop read one set of rank needs, so every unlock shown is real.",
+      "message": "Make the shift summary, the Shop's NEW badges and the Shop's RESTRICTED labels use one shared set of rank requirements, so an unlock the summary announces is always buyable. Step one-rank-rule-for-unlocks in .lovable/north-star/next-steps.json.",
+      "context": "Dreaming finding PG3FL3NQBDVQU46G. files: src/components/game/UpgradeScreen.tsx, src/game/progressionRewards.ts. fix: Use one rank-requirement lookup for unlock announcements, NEW badges and Shop restrictions. Today the defaults match (gear and beds rank 1, staff rank 2, tier 5 at rank 4) but are written separately in unlocksBetween, freshUnlockKeys and UpgradeScreen. Size small. Keep the smallest possible change."
+    },
+    {
+      "id": "reward-cards-show-real-numbers",
+      "lane": "polish",
+      "title": "Show real durations and damage on reward cards",
+      "status": "open",
+      "problem": "Catastrophe reward cards can promise numbers the ability doesn't give",
+      "cause": "Reward cards use their own written numbers, so after the boss is retuned a card can say Pillow Whirlwind lasts seven seconds when it lasts a different time.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Fix reward card numbers",
+      "change": "Build each catastrophe reward card's duration and damage from the boss settings, so cards stay true.",
+      "message": "Make the catastrophe reward cards show how long each ability actually lasts and how much damage it actually does, taken from the boss settings, instead of separately written numbers. Ask me first if this is worth the larger change. Step reward-cards-show-real-numbers in .lovable/north-star/next-steps.json.",
+      "context": "Dreaming finding UG74WWY2A2N4QFLL. files: src/components/game/WardOverlays.tsx, src/config/bossBattleConfig.ts, src/game/nurseAbilities.ts. fix: Build the numeric parts of the catastrophe reward descriptions from the boss tuning values. Size large and the owner's decision, so confirm with the user before building."
+    },
+    {
+      "id": "connect-custom-domain",
+      "lane": "launch",
+      "title": "Give Shift Fight! its own web address",
+      "status": "open",
+      "problem": "Players can only reach the game at a lovable.app address",
+      "cause": "The game has no address of its own, so it is harder to remember and share by word of mouth.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Connect a domain",
+      "change": "Connect a domain you own in the project's settings, so players can type and share a short name.",
+      "message": "Help me connect a custom domain to Shift Fight! and ask me which domain I want to use. Step connect-custom-domain in .lovable/north-star/next-steps.json.",
+      "context": "The plan includes custom domains and none is connected. The app is published publicly. This moves no count on its own, so it ranks after the other changes."
+    },
+    {
+      "id": "count-finished-shifts",
+      "lane": "measurement",
+      "title": "See how many shifts reach the summary each day",
+      "status": "open",
+      "problem": "You can't see how many shifts players finish each day",
+      "cause": "The whole game runs on one page, so a started shift and a finished one look the same in the visit counts.",
+      "kind": "instrumentation",
+      "source": "code",
+      "target": {
+        "metric": "Shifts played through to the summary screen each day",
+        "window_days": 7
+      },
+      "cta": "Count finished shifts",
+      "change": "Count each shift start and each summary shown, so you see daily finished shifts and who gives up.",
+      "message": "Count when a player starts a ward shift and when the shift summary screen appears, so I can see shifts finished each day. Step count-finished-shifts in .lovable/north-star/next-steps.json.",
+      "context": "The north star metric is \"Shifts played through to the summary screen each day\". The app has a single route (src/routes/index.tsx) with screens held in state, and no custom events are sent, so page views cannot show it. Add a shift-started and a shift-summary-shown event with the user-app-events-instrumentation skill."
+    }
+  ]
+}
