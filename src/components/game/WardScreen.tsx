@@ -1,4 +1,4 @@
-import { useLater } from "@/hooks/use-later";
+import { usePausableLater } from "@/hooks/use-pausable-later";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ABILITY_TOKENS, nextTokenDrop } from "@/game/abilityTokens";
 import type { SpecialId } from "@/game/nurseAbilities";
@@ -11,7 +11,7 @@ import { pickPatientSprites } from "@/game/patientBeds";
 import type { NurseAction, NurseDirection } from "./Nurse";
 import type { PlayerCharacter } from "@/game/character";
 import { BED_ARRIVAL, BED_SLOTS, DOOR_POINT, STATION, STATION_CHAIRS, msPerUnit, routeTo, stationChairInWard, type Point } from "@/game/wardNav";
-import { doorPhase, holdDoor, releaseDoor } from "@/game/wardDoor";
+import { doorPhase, holdDoor, releaseDoor, setDoorPaused } from "@/game/wardDoor";
 import { pickStaffCall, releaseInterruptedStaffCall, staffCallInterrupted } from "@/game/staffDispatch";
 
 const STAFF_DOOR: Point = DOOR_POINT; // top double doors
@@ -203,7 +203,6 @@ export function WardScreen({
   /** combined gear / bed-upgrade / staff effects for this shift */
   mods?: Effects;
 }) {
-  const later = useLater();
   const story = shiftTitle(level);
   const [musicOn, setMusicOnState] = useState(isMusicOn);
   useEffect(() => {
@@ -246,6 +245,15 @@ export function WardScreen({
 
   const [manualPause, setManualPause] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /* the player's own pause: every ward timer, walker and catastrophe stops with it */
+  const hardPaused = manualPause || settingsOpen;
+  const hardPausedRef = useRef(hardPaused);
+  hardPausedRef.current = hardPaused;
+  const { later, cancel: cancelLater } = usePausableLater(hardPaused);
+  useEffect(() => {
+    setDoorPaused(hardPaused);
+    return () => setDoorPaused(false);
+  }, [hardPaused]);
   const [events, setEvents] = useState<ActiveEvent[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [flash, setFlash] = useState<Record<number, "good" | "bad" | null>>({});
@@ -508,19 +516,11 @@ export function WardScreen({
     callTtlMs(def, upgrades, mods, cfg, heat);
 
   /* Catastrophe timers live outside React effect cleanup so that a phase
-     change can never cancel the timer that ends the phase. */
-  const avocadoTimers = useRef<number[]>([]);
+     change can never cancel the timer that ends the phase; they stop with
+     the player's pause and are dropped when the ward closes. */
   const scheduleAvocado = useCallback((fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms);
-    avocadoTimers.current.push(id);
-  }, []);
-  useEffect(
-    () => () => {
-      avocadoTimers.current.forEach(window.clearTimeout);
-      avocadoTimers.current = [];
-    },
-    [],
-  );
+    later(fn, ms);
+  }, [later]);
 
   /** one temporary avocado problem, using the normal patient problem shape.
       Catastrophe problems use the SAME countdown as ordinary problems on this
@@ -564,7 +564,6 @@ export function WardScreen({
     avocadoStartT.current = gameT.current;
     avocadoNextSpawnT.current = gameT.current;
     resumeMusic("ward");
-    playCallBell();
     buzz(35);
   }, [activeBeds, makeAvocadoEvent]);
 
@@ -631,9 +630,9 @@ export function WardScreen({
   }, [tick, avocadoPhase, rate, activeBeds, makeAvocadoEvent]);
   useEffect(() => {
     if (avocadoPhase !== "wave") return undefined;
-    const id = window.setTimeout(startAvocadoAvalanche, 3200);
-    return () => window.clearTimeout(id);
-  }, [avocadoPhase, startAvocadoAvalanche]);
+    const id = later(startAvocadoAvalanche, 3200);
+    return () => cancelLater(id);
+  }, [avocadoPhase, startAvocadoAvalanche, later, cancelLater]);
 
   /* Automatic availability follows each catastrophe's level and minimum
      remaining time. Dev Mode can invoke any registered catastrophe directly. */
@@ -775,7 +774,7 @@ export function WardScreen({
       if (!w) return;
       const realNow = performance.now();
       /* during the results card the geese keep leaving on a real-time clock */
-      const dt = avocadoPhase === "conclusion" ? Math.min(100, realNow - last) : gameT.current - lastGame;
+      const dt = avocadoPhase === "conclusion" ? (hardPausedRef.current ? 0 : Math.min(100, realNow - last)) : gameT.current - lastGame;
       last = realNow; lastGame = gameT.current;
       if (gooseNeedsDoor(w)) holdDoor(gooseDoor.current); else releaseDoor(gooseDoor.current);
       if (dt <= 0) return;
@@ -996,15 +995,14 @@ export function WardScreen({
     donScheduled.current = true;
     if (Math.random() > donVisitChance(jobSecurity)) return undefined;
     const delay = 10000 + Math.random() * 22000;
-    const t1 = window.setTimeout(() => {
+    const t1 = later(() => {
       stats.current.donVisited = true;
       setDon({ line: DON_LINES.arrive, pose: "point" });
-      playCallBell();
       buzz(30);
       say(DON_LINES.arrive, DON_LINES.arriveSub, false);
       later(() => setDon((d) => (d ? { line: pickDonQuip("idle", donUsed.current) } : d)), 2600);
     }, delay);
-    const t2 = window.setTimeout(() => {
+    const t2 = later(() => {
       leaveDon();
       say(
         "THE DON LEAVES",
@@ -1013,10 +1011,10 @@ export function WardScreen({
       );
     }, delay + DON_VISIT_MS);
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      cancelLater(t1);
+      cancelLater(t2);
     };
-  }, [phase, jobSecurity, say, leaveDon]);
+  }, [phase, jobSecurity, say, leaveDon, later, cancelLater]);
 
   /* dev tools: summon the DON on demand */
   useEffect(() => {
@@ -1025,13 +1023,12 @@ export function WardScreen({
     const off = onDevCommand("donVisit", () => {
       stats.current.donVisited = true;
       setDon({ line: DON_LINES.arrive, pose: "point" });
-      playCallBell();
       buzz(30);
       say(DON_LINES.arrive, DON_LINES.arriveSub, false);
-      window.clearTimeout(settle);
-      window.clearTimeout(leave);
-      settle = window.setTimeout(() => setDon((d) => (d ? { line: pickDonQuip("idle", donUsed.current) } : d)), 2600);
-      leave = window.setTimeout(() => {
+      cancelLater(settle);
+      cancelLater(leave);
+      settle = later(() => setDon((d) => (d ? { line: pickDonQuip("idle", donUsed.current) } : d)), 2600);
+      leave = later(() => {
         leaveDon();
         say(
           "THE DON LEAVES",
@@ -1042,10 +1039,10 @@ export function WardScreen({
     });
     return () => {
       off();
-      window.clearTimeout(settle);
-      window.clearTimeout(leave);
+      cancelLater(settle);
+      cancelLater(leave);
     };
-  }, [say, leaveDon]);
+  }, [say, leaveDon, later, cancelLater]);
 
   const selectedEvent = events.find((e) => e.bed === selected);
   const nurseHereBed = atBed;
@@ -1643,7 +1640,7 @@ export function WardScreen({
       ref={rootRef}
       className={cn(
         "relative flex h-full w-full flex-col bg-background",
-        (manualPause || settingsOpen) && "game-frozen",
+        hardPaused && "game-frozen",
       )}
     >
       {flyingToken && (
@@ -1702,7 +1699,7 @@ export function WardScreen({
         hazards={avocados}
         hazardSprites={catastrophe.hazardSprites}
         now={gameT.current}
-        frozen={avocadoPhase === "wave"}
+        frozen={avocadoPhase === "wave" || hardPaused}
         gooseWorld={gooseWorld.current}
         nurseObstructed={blockedGoose !== null}
         blockedGoose={avocadoPhase === "active" ? blockedGoose : null}

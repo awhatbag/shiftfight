@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Silent DON arrival, no call bell in the Avocado Avalanche, and player pause freezes DON timers/movement, catastrophe timers and doors. Live shift check passed for DON arrival and movement; 169 tests passed.
+
 - [x] Balance comedic shift modifiers to zero for 3–5 stars and positive for 1–2 stars/collapse; retain negative jokes and add six neutral jokes. All 167 tests passed and build OK; full live-shift playthrough not checked.
 
 - [x] Extend seated artwork with supplied solid bottom-edge pixels and reveal Priya’s existing legs; retain original sizing/anchors and upward bob, clip below the desk. All three players and full station checked on phone/wider desktop; 157 tests passed.

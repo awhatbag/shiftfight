@@ -42,7 +42,10 @@ export function DonSprite({ line, pose, poseKey, leaving = false, frozen = false
   const [posing, setPosing] = useState(true);
   const path = useRef<Point[]>([]);
   const posRef = useRef(ENTRY);
+  /* her own clock only runs while she is not frozen, so pauses never eat her timings */
+  const clock = useRef(0);
   const pauseUntil = useRef(0);
+  const posingUntil = useRef(0);
   const leavingRef = useRef(leaving);
   const frozenRef = useRef(frozen);
   frozenRef.current = frozen;
@@ -65,6 +68,7 @@ export function DonSprite({ line, pose, poseKey, leaving = false, frozen = false
     if (!leaving) return;
     path.current = routeTo(ENTRY, posRef.current);
     pauseUntil.current = 0;
+    posingUntil.current = 0;
     setPosing(false);
     setMoving(true);
   }, [leaving]);
@@ -73,20 +77,22 @@ export function DonSprite({ line, pose, poseKey, leaving = false, frozen = false
   useEffect(() => {
     if (leaving) return;
     setPosing(true);
-    pauseUntil.current = Math.max(pauseUntil.current, performance.now() + PAUSE_MS);
-    const t = window.setTimeout(() => { if (!frozenRef.current) setPosing(false); }, PAUSE_MS);
-    return () => window.clearTimeout(t);
+    pauseUntil.current = Math.max(pauseUntil.current, clock.current + PAUSE_MS);
+    posingUntil.current = clock.current + PAUSE_MS;
   }, [poseKey, leaving]);
 
   useEffect(() => {
     let last = performance.now();
     let acc = 0;
     const id = window.setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(0.2, (now - last) / 1000);
-      last = now;
+      const real = performance.now();
+      const dt = Math.min(0.2, (real - last) / 1000);
+      last = real;
       if (exited.current) return;
-      if (frozenRef.current) return; // earthquake: the DON stands completely still
+      if (frozenRef.current) return; // earthquake or pause: the DON stands completely still
+      clock.current += dt * 1000;
+      const now = clock.current;
+      if (posingUntil.current && now >= posingUntil.current) { posingUntil.current = 0; setPosing(false); }
       if (!visibleRef.current) {
         if (doorPhase() !== "open") return;
         visibleRef.current = true; setVisible(true);
