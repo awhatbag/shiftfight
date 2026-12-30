@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] Silent DON arrival, no call bell in the Avocado Avalanche, and player pause freezes DON timers/movement, catastrophe timers and doors. Live shift check passed for DON arrival and movement; 169 tests passed.
+- [x] Restore Avocado Avalanche patient-call bells, retaining silent DON arrival and all pause protections. Live avalanche check confirmed no bell during a four-second paused wave and a bell when opening patient issues appeared after resume; 11 focused tests passed and build OK.
 
 - [x] Balance comedic shift modifiers to zero for 3–5 stars and positive for 1–2 stars/collapse; retain negative jokes and add six neutral jokes. All 167 tests passed and build OK; full live-shift playthrough not checked.
 

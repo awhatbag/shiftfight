@@ -561,6 +561,8 @@ export function WardScreen({
     suspendedEvents.current = eventsRef.current;
     avocadoTally.current = emptyTally();
     setEvents(Array.from({ length: activeBeds }, (_, bed) => makeAvocadoEvent(bed)));
+    // The bell announces the new patient calls, not the catastrophe introduction.
+    playCallBell();
     avocadoStartT.current = gameT.current;
     avocadoNextSpawnT.current = gameT.current;
     resumeMusic("ward");
