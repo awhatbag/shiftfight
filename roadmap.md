@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Protect new-game autosaves by choosing the first empty slot or confirming replacement when all three are full; label each autosave with the chosen nurse name. Both paths exercised through actual shift-end saves, other slots preserved, phone-sized full-slot picker checked; 174 tests passed and build OK.
+
 - [x] Restore Avocado Avalanche patient-call bells, retaining silent DON arrival and all pause protections. Live avalanche check confirmed no bell during a four-second paused wave and a bell when opening patient issues appeared after resume; 11 focused tests passed and build OK.
 
 - [x] Balance comedic shift modifiers to zero for 3–5 stars and positive for 1–2 stars/collapse; retain negative jokes and add six neutral jokes. All 167 tests passed and build OK; full live-shift playthrough not checked.

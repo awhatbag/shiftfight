@@ -53,6 +53,7 @@ import { freshUnlockKeys, unlocksBetween, type RewardPresentation } from "@/game
 import { updateWardProgress, wardForLevel, type WardProgress } from "@/game/wards";
 import { shiftTitle } from "@/game/shifts";
 import { previousScreen, recordScreen, type GamePhase } from "@/game/screenHistory";
+import { autosaveSlot, autosaveTitle, firstEmptySlot } from "@/game/saveSlots";
 import {
   JOB_SECURITY_REHIRE,
   JOB_SECURITY_START,
@@ -360,7 +361,8 @@ function Game() {
   const [slots, setSlots] = useState<SaveSlot[]>(() =>
     Array.from({ length: SLOT_COUNT }, () => null),
   );
-  const [slotPicker, setSlotPicker] = useState<null | "save" | "load">(null);
+  const [slotPicker, setSlotPicker] = useState<null | "save" | "load" | "new" | "autosave">(null);
+  const [pendingAutosave, setPendingAutosave] = useState<SaveData | null>(null);
   const [clockInPrompt, setClockInPrompt] = useState(false);
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const [autoSaveOn, setAutoSaveOn] = useState(true);
@@ -473,14 +475,10 @@ function Game() {
     window.setTimeout(() => setSaveNote(""), 2500);
   }
 
-  /** writes the supplied data to the active slot (or slot 0 if none chosen yet) */
-  function autoSaveData(data: SaveData) {
-    if (!autoSaveOn) return;
-    const index = activeSlot ?? 0;
+  function writeAutosave(index: number, data: SaveData) {
     const next = [...slots];
-    const existing = next[index];
     next[index] = {
-      name: existing?.name ?? "Auto save",
+      name: autosaveTitle(data.character?.name),
       savedAt: Date.now(),
       data,
     };
@@ -490,6 +488,40 @@ function Game() {
     setActiveSlotPersisted(index);
     setSaveNote(ok ? "Auto-saved ✓" : "Could not auto-save");
     window.setTimeout(() => setSaveNote(""), 2500);
+  }
+
+  /** Never silently fall back to an occupied slot belonging to another game. */
+  function autoSaveData(data: SaveData) {
+    if (!autoSaveOn) return;
+    const index = autosaveSlot(activeSlot, slots);
+    if (index === null) {
+      setPendingAutosave(data);
+      setSlotPicker("autosave");
+      return;
+    }
+    writeAutosave(index, data);
+  }
+
+  function beginNewShift() {
+    setClockInPrompt(false);
+    setCharacterReturn("play");
+    setActiveSlotPersisted(null);
+    const index = firstEmptySlot(slots);
+    if (index === null) {
+      setSlotPicker("new");
+      return;
+    }
+    setActiveSlotPersisted(index);
+    goPhase("character");
+  }
+
+  function chooseAutosaveSlot(index: number) {
+    setActiveSlotPersisted(index);
+    setSlotPicker(null);
+    if (pendingAutosave) {
+      writeAutosave(index, pendingAutosave);
+      setPendingAutosave(null);
+    } else goPhase("character");
   }
 
   function applySave(d: SaveData) {
@@ -824,7 +856,7 @@ function Game() {
         {phase === "intro" && (
           <IntroScreen
             saveNote={saveNote}
-            onPlay={() => (hasSave ? setClockInPrompt(true) : goPhase("character"))}
+            onPlay={() => (hasSave ? setClockInPrompt(true) : beginNewShift())}
             onMenu={() => setMenuOpen(true)}
           />
         )}
@@ -1178,8 +1210,7 @@ function Game() {
             </button>
             <button
               onClick={() => {
-                setClockInPrompt(false);
-                goPhase("character");
+                beginNewShift();
               }}
               className="chunky chunky-press w-full rounded-2xl bg-secondary py-3 font-display text-sm font-black uppercase text-secondary-foreground"
             >
@@ -1194,7 +1225,8 @@ function Game() {
             slots={slots}
             onSave={saveToSlot}
             onLoad={loadFromSlot}
-            onClose={() => setSlotPicker(null)}
+            onChoose={chooseAutosaveSlot}
+            onClose={() => { setSlotPicker(null); setPendingAutosave(null); }}
           />
         )}
         <PixelWipe stage={wipe.stage} />
@@ -1279,16 +1311,19 @@ function SaveSlotPicker({
   slots,
   onSave,
   onLoad,
+  onChoose,
   onClose,
 }: {
-  mode: "save" | "load";
+  mode: "save" | "load" | "new" | "autosave";
   slots: SaveSlot[];
   onSave: (index: number, name: string) => void;
   onLoad: (index: number) => void;
+  onChoose: (index: number) => void;
   onClose: () => void;
 }) {
   const [naming, setNaming] = useState<number | null>(null);
   const [name, setName] = useState("");
+  const [replacing, setReplacing] = useState<number | null>(null);
 
   return (
     <div className="absolute inset-0 z-[90] flex flex-col justify-center gap-3 bg-background/95 p-5">
@@ -1297,9 +1332,23 @@ function SaveSlotPicker({
         <p className="font-display text-center text-2xl font-black uppercase">💾 Save game</p>
         <p className="text-center text-[11px] text-muted-foreground">Pick a slot and give this game a name.</p>
       </>}
+      {(mode === "new" || mode === "autosave") && <>
+        <p className="font-display text-center text-2xl font-black uppercase">Choose an autosave slot</p>
+        <p className="text-center text-sm text-muted-foreground">All three slots are full. Choose which saved game to replace.</p>
+      </>}
 
       {slots.map((slot, i) => {
         const empty = !slot;
+        if (replacing === i) {
+          return <div key={i} className="rounded-2xl border-2 border-primary bg-card p-3 text-center">
+            <p className="font-display text-sm font-black">Replace “{slot?.name}”?</p>
+            <p className="mt-2 text-xs text-muted-foreground">This game's autosaves will overwrite that saved game.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button onClick={() => setReplacing(null)} className="ds-btn py-3">Cancel</button>
+              <button onClick={() => onChoose(i)} className="ds-btn ds-btn-go py-3">Use this slot</button>
+            </div>
+          </div>;
+        }
         if (mode === "save" && naming === i) {
           return (
             <div key={i} className="rounded-2xl border-2 border-primary bg-card p-3">
@@ -1336,6 +1385,9 @@ function SaveSlotPicker({
               if (mode === "save") {
                 setName(slot?.name ?? "");
                 setNaming(i);
+              } else if (mode === "new" || mode === "autosave") {
+                if (slot) setReplacing(i);
+                else onChoose(i);
               } else {
                 onLoad(i);
               }
