@@ -2356,6 +2356,21 @@ export const NURSE_RANKS: NurseRank[] = [
   { xp: 900, title: "Senior Nurse", perk: "Unlocks ward expansion" },
   { xp: 1700, title: "Ward Sister", perk: "Upgrades go one tier higher" },
   { xp: 2800, title: "Matron", perk: "Total ward legend" },
+  { xp: 4100, title: "Deputy DON", perk: "Career prestige" },
+  { xp: 5600, title: "Charge Nurse", perk: "Career prestige" },
+  { xp: 7300, title: "Night Coordinator", perk: "Career prestige" },
+  { xp: 9200, title: "Bed Manager", perk: "Career prestige" },
+  { xp: 11400, title: "Clinical Lead", perk: "Career prestige" },
+  { xp: 13900, title: "Triage Sovereign", perk: "Career prestige" },
+  { xp: 16700, title: "Patient Flow Captain", perk: "Career prestige" },
+  { xp: 19800, title: "Rapid Response Boss", perk: "Career prestige" },
+  { xp: 23300, title: "Senior Matron", perk: "Career prestige" },
+  { xp: 27200, title: "Clinical Director", perk: "Career prestige" },
+  { xp: 31500, title: "Chief Nursing Officer", perk: "Career prestige" },
+  { xp: 36300, title: "Hospital Executive", perk: "Career prestige" },
+  { xp: 41600, title: "Wing Legend", perk: "Career prestige" },
+  { xp: 47500, title: "Patron Saint of Shifts", perk: "Career prestige" },
+  { xp: 54000, title: "Supreme Shift Champion", perk: "Total career legend" },
 ];
 
 

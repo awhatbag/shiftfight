@@ -2,6 +2,32 @@ import { BED_UPGRADES } from "./bedUpgrades";
 import { bedsForLevel, nurseRank, STAFF, UPGRADE_INFO } from "./config";
 import { GEAR_ITEMS } from "./gear";
 
+/** One rank lookup for announcements, badges, shop rows and purchase guards. */
+const SHOP_RANK_UNLOCKS = [
+  ...GEAR_ITEMS.map((item) => ({ key: item.key, rank: item.rank ?? 1, label: `${item.icon} ${item.name}` })),
+  ...BED_UPGRADES.map((bed) => ({ key: bed.key, rank: bed.rank ?? 1, label: `${bed.icon} ${bed.name}` })),
+  ...STAFF.map((member) => ({ key: member.key, rank: member.rank ?? 2, label: `${member.icon} ${member.name}` })),
+  { key: "tier5", rank: 4, label: `⬆️ ${UPGRADE_INFO.map((upgrade) => upgrade.name).join(", ")} tier 5` },
+];
+
+export function shopRankRequirement(key: string): number {
+  return SHOP_RANK_UNLOCKS.find((item) => item.key === key)?.rank ?? Infinity;
+}
+
+export function shopRankUnlocked(key: string, rank: number): boolean {
+  return rank >= shopRankRequirement(key);
+}
+
+export function maxUpgradeTier(rank: number): number {
+  return shopRankUnlocked("tier5", rank) ? 5 : 4;
+}
+
+function rankUnlocksBetween(beforeXp: number, afterXp: number) {
+  const beforeRank = nurseRank(beforeXp).level;
+  const afterRank = nurseRank(afterXp).level;
+  return SHOP_RANK_UNLOCKS.filter((item) => item.rank > beforeRank && item.rank <= afterRank);
+}
+
 export type RewardPresentation = {
   beforeXp: number;
   afterXp: number;
@@ -17,25 +43,7 @@ export function unlocksBetween(
   beforeShiftLevel: number,
   afterShiftLevel: number,
 ): string[] {
-  const beforeRank = nurseRank(beforeXp).level;
-  const afterRank = nurseRank(afterXp).level;
-  const unlocks: string[] = [];
-
-  for (const item of GEAR_ITEMS) {
-    const need = item.rank ?? 1;
-    if (need > beforeRank && need <= afterRank) unlocks.push(`${item.icon} ${item.name}`);
-  }
-  for (const bed of BED_UPGRADES) {
-    const need = bed.rank ?? 1;
-    if (need > beforeRank && need <= afterRank) unlocks.push(`${bed.icon} ${bed.name}`);
-  }
-  for (const member of STAFF) {
-    const need = member.rank ?? 2;
-    if (need > beforeRank && need <= afterRank) unlocks.push(`${member.icon} ${member.name}`);
-  }
-  if (beforeRank < 4 && afterRank >= 4) {
-    unlocks.push(`⬆️ ${UPGRADE_INFO.map((upgrade) => upgrade.name).join(", ")} tier 5`);
-  }
+  const unlocks = rankUnlocksBetween(beforeXp, afterXp).map((item) => item.label);
   const beforeBeds = bedsForLevel(beforeShiftLevel);
   const afterBeds = bedsForLevel(afterShiftLevel);
   if (afterBeds > beforeBeds) unlocks.push(`🛏️ ${afterBeds}-bed ward`);
@@ -45,24 +53,7 @@ export function unlocksBetween(
 
 /** keys of shop items whose rank requirement was just crossed; "tier5" flags ward upgrades */
 export function freshUnlockKeys(beforeXp: number, afterXp: number): string[] {
-  const beforeRank = nurseRank(beforeXp).level;
-  const afterRank = nurseRank(afterXp).level;
-  if (afterRank <= beforeRank) return [];
-  const keys: string[] = [];
-  for (const item of GEAR_ITEMS) {
-    const need = item.rank ?? 1;
-    if (need > beforeRank && need <= afterRank) keys.push(item.key);
-  }
-  for (const bed of BED_UPGRADES) {
-    const need = bed.rank ?? 1;
-    if (need > beforeRank && need <= afterRank) keys.push(bed.key);
-  }
-  for (const member of STAFF) {
-    const need = member.rank ?? 2;
-    if (need > beforeRank && need <= afterRank) keys.push(member.key);
-  }
-  if (beforeRank < 4 && afterRank >= 4) keys.push("tier5");
-  return keys;
+  return rankUnlocksBetween(beforeXp, afterXp).map((item) => item.key);
 }
 
 export function notableAchievement(stats: {

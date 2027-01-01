@@ -9,6 +9,7 @@ import {
 } from "@/game/config";
 import { equippedShoe, GEAR_CATEGORIES, GEAR_ITEMS } from "@/game/gear";
 import { BED_UPGRADES } from "@/game/bedUpgrades";
+import { maxUpgradeTier, shopRankRequirement, shopRankUnlocked } from "@/game/progressionRewards";
 import { StaffPortrait } from "./StaffPortrait";
 import { ShopIcon } from "./ShopIcon";
 import { Nurse } from "./Nurse";
@@ -112,7 +113,8 @@ export function UpgradeScreen({
   onBack: () => void;
   onCustomise?: () => void;
 }) {
-  const maxTier = rank.level >= 4 ? 5 : 4;
+  const maxTier = maxUpgradeTier(rank.level);
+  const visibleFreshUnlocks = freshUnlocks.filter((key) => shopRankUnlocked(key, rank.level));
   const seatsLeft = MAX_STAFF - staff.length;
   const nextBedLevel = Array.from({ length: 10 }, (_, i) => i + 1).find(
     (l) => l > level && bedsForLevel(l) > bedCount,
@@ -135,9 +137,9 @@ export function UpgradeScreen({
   /** does this tab contain anything freshly unlocked? */
   const tabHasNew = (id: string): boolean => {
     if (id === "ward")
-      return freshUnlocks.includes("tier5") || BED_UPGRADES.some((b) => freshUnlocks.includes(b.key));
-    if (id === "staff") return STAFF.some((s) => freshUnlocks.includes(s.key));
-    return GEAR_ITEMS.some((g) => g.category === id && freshUnlocks.includes(g.key));
+      return visibleFreshUnlocks.includes("tier5") || BED_UPGRADES.some((b) => !bedUpgrades.includes(b.key) && visibleFreshUnlocks.includes(b.key));
+    if (id === "staff") return STAFF.some((s) => !staff.includes(s.key) && visibleFreshUnlocks.includes(s.key));
+    return GEAR_ITEMS.some((g) => g.category === id && !gear.includes(g.key) && visibleFreshUnlocks.includes(g.key));
   };
   const tabButton = (t: { id: string; label: string }) => (
     <button
@@ -253,7 +255,7 @@ export function UpgradeScreen({
       </div>
 
       <Section show={tab === "ward"} title="Ward Kit">
-        {freshUnlocks.includes("tier5") && (
+        {visibleFreshUnlocks.includes("tier5") && (
           <p className="animate-pulse rounded-xl bg-[image:var(--gradient-gold)] px-3 py-2 text-center font-display text-xs font-black uppercase text-gold-foreground">
             ✨ New tier unlocked — upgrades can go to tier 5!
           </p>
@@ -335,9 +337,9 @@ export function UpgradeScreen({
               {items.map((g) => {
                 const owned = gear.includes(g.key);
                 const equipped = equippedGear.includes(g.key);
-                const locked = rank.level < (g.rank ?? 1);
+                const locked = !shopRankUnlocked(g.key, rank.level);
                 const can = !owned && !locked && points >= g.cost;
-                const isNew = !owned && freshUnlocks.includes(g.key);
+                const isNew = !owned && visibleFreshUnlocks.includes(g.key);
                 return (
                   <button
                     key={g.key}
@@ -379,7 +381,7 @@ export function UpgradeScreen({
                           : isNew
                             ? "✨ NEW"
                             : locked
-                              ? `RESTRICTED · Rank ${g.rank}`
+                              ? `RESTRICTED · Rank ${shopRankRequirement(g.key)}`
                               : `⭐${g.cost}`}
                     </span>
                   </button>
@@ -394,9 +396,9 @@ export function UpgradeScreen({
       <Section show={tab === "ward"} title="Beds">
         {BED_UPGRADES.map((b) => {
           const owned = bedUpgrades.includes(b.key);
-          const locked = rank.level < (b.rank ?? 1);
+          const locked = !shopRankUnlocked(b.key, rank.level);
           const can = !owned && !locked && points >= b.cost;
-          const isNew = !owned && freshUnlocks.includes(b.key);
+          const isNew = !owned && visibleFreshUnlocks.includes(b.key);
           return (
             <button
               key={b.key}
@@ -422,7 +424,7 @@ export function UpgradeScreen({
                     : "locker-price",
                 )}
               >
-                {owned ? "FITTED" : isNew ? "✨ NEW" : locked ? `RESTRICTED · Rank ${b.rank}` : `⭐${b.cost}`}
+                {owned ? "FITTED" : isNew ? "✨ NEW" : locked ? `RESTRICTED · Rank ${shopRankRequirement(b.key)}` : `⭐${b.cost}`}
               </span>
             </button>
           );
@@ -433,11 +435,11 @@ export function UpgradeScreen({
       <Section cork show={tab === "staff"} title={`Duty Roster · ${staff.length}/${MAX_STAFF} seats filled`}>
         {STAFF.map((s) => {
           const hired = staff.includes(s.key);
-          const need = s.rank ?? 2;
-          const locked = rank.level < need;
+          const need = shopRankRequirement(s.key);
+          const locked = !shopRankUnlocked(s.key, rank.level);
           const full = seatsLeft <= 0;
           const can = !hired && !locked && !full && points >= s.cost;
-          const isNew = !hired && freshUnlocks.includes(s.key);
+          const isNew = !hired && visibleFreshUnlocks.includes(s.key);
           return (
             <button
               key={s.key}

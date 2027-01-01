@@ -49,7 +49,7 @@ import {
   toggleEquipped,
 } from "@/game/gear";
 import { bedUpgradeEffects } from "@/game/bedUpgrades";
-import { freshUnlockKeys, unlocksBetween, type RewardPresentation } from "@/game/progressionRewards";
+import { freshUnlockKeys, maxUpgradeTier, shopRankUnlocked, unlocksBetween, type RewardPresentation } from "@/game/progressionRewards";
 import { updateWardProgress, wardForLevel, type WardProgress } from "@/game/wards";
 import { shiftTitle } from "@/game/shifts";
 import { previousScreen, recordScreen, type GamePhase } from "@/game/screenHistory";
@@ -1021,20 +1021,19 @@ function Game() {
             bedUpgrades={bedUpgrades}
             freshUnlocks={freshUnlocks}
             onBuy={(k, cost) => {
+              if (upgrades[k] >= maxUpgradeTier(rank.level) || points < cost) return;
               setPoints((p) => p - cost);
               setUpgrades((u) => ({ ...u, [k]: u[k] + 1 }));
               setFreshUnlocks((f) => f.filter((x) => x !== "tier5"));
             }}
             onHire={(k, cost) => {
-              setStaff((s) => {
-                if (s.includes(k) || s.length >= MAX_STAFF) return s;
-                setPoints((p) => p - cost);
-                return [...s, k];
-              });
+              if (!shopRankUnlocked(k, rank.level) || points < cost || staff.includes(k) || staff.length >= MAX_STAFF) return;
+              setPoints((p) => p - cost);
+              setStaff((s) => [...s, k]);
               setFreshUnlocks((f) => f.filter((x) => x !== k));
             }}
             onBuyGear={(k, cost) => {
-              if (gear.includes(k)) return;
+              if (gear.includes(k) || !shopRankUnlocked(k, rank.level) || points < cost) return;
               setPoints((p) => p - cost);
               const owned = [...gear, k];
               setGear(owned);
@@ -1047,11 +1046,9 @@ function Game() {
               setFreshUnlocks((f) => f.filter((x) => x !== k));
             }}
             onBuyBedUpgrade={(k, cost) => {
-              setBedUpgrades((b) => {
-                if (b.includes(k)) return b;
-                setPoints((p) => p - cost);
-                return [...b, k];
-              });
+              if (!shopRankUnlocked(k, rank.level) || points < cost || bedUpgrades.includes(k)) return;
+              setPoints((p) => p - cost);
+              setBedUpgrades((b) => [...b, k]);
               setFreshUnlocks((f) => f.filter((x) => x !== k));
             }}
             onSave={saveProgress}

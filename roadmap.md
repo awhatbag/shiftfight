@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Expand to the approved twenty Nurse Ranks, preserving Matron at Rank 5 and existing Career XP thresholds; shared shop rank gates, announcements, tier limits and NEW badges. All 239 tests passed; live desktop/phone shop verified Rank 1 restrictions, Rank 2 hiring, Rank 4 tier-five badge, Matron/Clinical Director/Rank 20 displays and Wages/seat limits. Fixed and live-checked single charges for hires and bed purchases; build OK.
+
 - [x] Protect new-game autosaves by choosing the first empty slot or confirming replacement when all three are full; label each autosave with the chosen nurse name. Both paths exercised through actual shift-end saves, other slots preserved, phone-sized full-slot picker checked; 174 tests passed and build OK.
 
 - [x] Restore Avocado Avalanche patient-call bells, retaining silent DON arrival and all pause protections. Live avalanche check confirmed no bell during a four-second paused wave and a bell when opening patient issues appeared after resume; 11 focused tests passed and build OK.
