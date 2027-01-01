@@ -44,10 +44,9 @@ export function StaffSitting({ staffKey }: { staffKey: string }) {
   if (!art) return null;
   // Priya's supplied pose includes legs; show the same head/torso scale behind the desk.
   if (staffKey === "student") return <span className="block h-full"><img src={art.sitting} alt="" aria-hidden="true" draggable={false} style={{ height: "160%", width: "auto", imageRendering: "pixelated" }} /></span>;
-  // Barry's narrower seated art is shown 10% smaller, bottom-anchored in the same slot.
-  const scale = staffKey === "hca" ? 0.9 : 1;
+  // Every seated character keeps the same slot scale so heads line up behind the desk.
   // Keep the pre-extension dimensions and anchor, allowing only lower pixels to overflow.
-  return <span className="relative block h-full" style={{ aspectRatio: staffKey === "hca" ? "870 / 816" : "210 / 166", transform: `scale(${scale})`, transformOrigin: "50% 100%" }}><img src={art.sitting} alt="" aria-hidden="true" className="absolute left-0 top-0 w-full max-w-none" style={{ imageRendering: "pixelated" }} draggable={false} /></span>;
+  return <span className="relative block h-full" style={{ aspectRatio: staffKey === "hca" ? "870 / 816" : "210 / 166" }}><img src={art.sitting} alt="" aria-hidden="true" className="absolute left-0 top-0 w-full max-w-none" style={{ imageRendering: "pixelated" }} draggable={false} /></span>;
 }
 
 /** Staff walking the ward or attending at a bedside. Position comes from the shared staff runtime. */
