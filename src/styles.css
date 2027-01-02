@@ -1272,7 +1272,19 @@
 .custom-station { color: var(--custom-edge); background: linear-gradient(var(--custom-wall), var(--custom-blue)); }
 .custom-content { flex-shrink: 0; }
 @media (max-height: 850px) { .custom-content { padding-bottom: 110px; } }
-.custom-header-title { font-size: clamp(11px, 3.1vw, 16px); line-height: 1.1; text-wrap: balance; }
+.custom-header-title {
+  font-size: clamp(11px, 3.1vw, 16px);
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--boss-letter-red);
+  text-shadow:
+    0 -1px 0 var(--boss-letter-highlight),
+    -1px 0 0 var(--boss-letter-shadow),
+    1px 0 0 var(--boss-letter-shadow),
+    0 1px 0 var(--boss-letter-shadow),
+    1px 2px 0 var(--boss-letter-shadow),
+    2px 3px 0 var(--boss-letter-outline);
+}
 .custom-stage { height: 300px; background: linear-gradient(transparent 78%, var(--custom-blue) 78% 82%, var(--custom-wall-light) 82% 88%, var(--custom-floor) 88%); border-bottom: 3px solid var(--custom-paper); overflow: hidden; }
 .custom-spotlight { position: absolute; width: 70%; height: 100%; top: 0; background: linear-gradient(var(--custom-paper), transparent 85%); opacity: .55; clip-path: polygon(34% 0,66% 0,100% 100%,0 100%); }
 .custom-cross { width: 48px; height: auto; top: 26px; left: 8%; }
