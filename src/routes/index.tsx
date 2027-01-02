@@ -259,7 +259,7 @@ function TopBar({
         ← Back
       </button>
       {phase === "character" && (
-        <img src={logoAsset.url} alt="Shift Fight!" width={340} height={130} className="h-10 min-w-0 flex-1 object-contain" />
+        <h1 className="custom-header-title min-w-0 flex-1 text-center font-display font-black uppercase">Customise your nurse</h1>
       )}
       <div className={`flex min-w-0 items-center justify-end gap-1.5 ${phase === "character" ? "shrink-0" : "flex-1"}`}>
         {phase === "shop" && onContinue && (

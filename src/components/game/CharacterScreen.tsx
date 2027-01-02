@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { COSMETIC_SLOTS, HAIR_COLORS, HAIR_TIP_COLORS, HAIRSTYLES, PPE_STYLES, PRESENTATIONS, randomCharacter, SCRUB_STYLES, SKIN_TONES, TIPS_PRESENTATION, type CosmeticSlot, type PlayerCharacter } from "@/game/character";
+import { HAIR_COLORS, HAIR_TIP_COLORS, HAIRSTYLES, PPE_STYLES, PRESENTATIONS, randomCharacter, SCRUB_STYLES, SKIN_TONES, TIPS_PRESENTATION, type CosmeticSlot, type PlayerCharacter } from "@/game/character";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { buzz, playEquip } from "@/lib/sfx";
 import plant from "@/assets/clock-in-plant.png.asset.json";
 import cross from "@/assets/clock-in-cross.png.asset.json";
@@ -54,7 +55,6 @@ export function CharacterScreen({ character, onChange, onConfirm, confirmLabel, 
   return (
     <div className="custom-station flex h-full flex-col overflow-y-auto" data-punch-station>
       <div className="custom-content flex flex-col">
-        <h1 className="custom-banner mx-4 mt-2 text-center font-display font-black uppercase">✦ Customise your nurse ✦</h1>
         <section className="custom-stage relative flex items-end justify-center" aria-label="Staff mirror">
           <div className="custom-spotlight" aria-hidden />
           <img src={cross.url} alt="" width={91} height={88} className="custom-cross absolute" />
@@ -73,22 +73,28 @@ export function CharacterScreen({ character, onChange, onConfirm, confirmLabel, 
           {canTip && <div className="mt-2 flex items-center gap-1" role="group" aria-label="Hair colour part"><span className="shrink-0 text-[11px] font-black">Colour:</span>{(["base", "tips"] as const).map(part => <button key={part} type="button" aria-pressed={hairPart === part} onClick={() => { setHairPart(part); setPage(0); }} className={`custom-type flex-1 px-1 py-1.5 text-[10px] font-black ${hairPart === part ? "custom-selected" : ""}`}>{part === "base" ? "Base" : "Tips"}</button>)}</div>}
           <div className="mt-3 grid grid-cols-[22px_minmax(0,1fr)_22px] items-center gap-1">
             <button type="button" aria-label="Previous options" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="custom-arrow text-xl disabled:opacity-40">‹</button>
-            <div className="grid grid-cols-4 gap-1.5">{active.options.slice(currentPage * 8, currentPage * 8 + 8).map(o => <button key={o.key} type="button" aria-label={o.locked ? `${o.name} (locked)` : o.name} aria-pressed={character.cosmetics[active.key] === o.key} disabled={o.locked || punched} onClick={() => { sparkle(SPARKLE_ZONE[active.key]); onChange({ ...character, cosmetics: { ...character.cosmetics, [active.key]: o.key } }); }} className={`custom-option relative flex min-w-0 flex-col items-center justify-center gap-1 p-1 ${character.cosmetics[active.key] === o.key ? "custom-option-on" : ""}`}>
+            <div className="grid grid-cols-4 gap-1.5">{active.options.slice(currentPage * 8, currentPage * 8 + 8).map(o => <button key={o.key} type="button" aria-label={o.locked ? `${o.name} (locked)` : o.name} aria-pressed={character.cosmetics[active.key] === o.key} disabled={punched} onClick={() => { if (o.locked) { setShowLocked(true); return; } sparkle(SPARKLE_ZONE[active.key]); onChange({ ...character, cosmetics: { ...character.cosmetics, [active.key]: o.key } }); }} className={`custom-option relative flex min-w-0 flex-col items-center justify-center gap-1 p-1 ${character.cosmetics[active.key] === o.key ? "custom-option-on" : ""}`}>
               <span className={`custom-sample ${active.key === "scrubs" ? "custom-scrub" : ""}`} style={o.color ? { background: o.color } : undefined} aria-hidden>{o.locked ? "🔒" : active.key === "ppe" ? "—" : ""}</span>
               <span className="text-[8px] font-black leading-tight">{o.name}</span>{character.cosmetics[active.key] === o.key && <span className="custom-tick absolute -right-1 -bottom-1" aria-hidden>✓</span>}
             </button>)}</div>
             <button type="button" aria-label="Next options" disabled={currentPage >= pages - 1} onClick={() => setPage(currentPage + 1)} className="custom-arrow text-xl disabled:opacity-40">›</button>
           </div>
           <div className="mt-2 flex justify-center gap-2">{Array.from({ length: pages }, (_, i) => <button key={i} type="button" aria-label={`Options page ${i + 1}`} aria-pressed={currentPage === i} onClick={() => setPage(i)} className={`custom-dot ${currentPage === i ? "custom-dot-on" : ""}`} />)}</div>
+          <div className="mt-2 flex justify-end"><button type="button" disabled={punched} onClick={() => { sparkle("all"); onChange(randomCharacter(character.name)); }} className="custom-randomize flex items-center gap-2 px-2 py-1.5 text-[11px] font-black"><span className="custom-die" aria-hidden>{Array.from({ length: 5 }, (_, i) => <i key={i} />)}</span>Randomize</button></div>
         </section>
-        <div className="mx-3 mt-2 flex justify-between gap-2 text-[10px] font-black"><button type="button" onClick={() => { sparkle("all"); onChange(randomCharacter(character.name)); }}>🎲 Randomise</button><button type="button" aria-expanded={showLocked} onClick={() => setShowLocked(!showLocked)}>🔒 Locked gear</button></div>
-        {showLocked && <div className="custom-identity mx-3 mt-2 p-2 text-[10px]">{COSMETIC_SLOTS.flatMap(s => s.options.filter(o => o.locked).map(o => <p key={`${s.key}-${o.key}`}>{o.name} · Future purchase 🔒</p>))}</div>}
         <p className="mx-3 mt-2 text-[9px] font-bold">Shoes: standard issue unless equipped in the staff shop.</p>
       </div>
       <footer className="custom-footer sticky bottom-0 z-20 mt-auto flex items-end gap-2 px-2 pb-3 pt-8">
         <PunchMachine punched={punched} />
         <button type="button" onClick={punchIn} disabled={punched} className={`punch-lever custom-clock-in min-w-0 flex-1 py-4 font-display font-black uppercase ${punched ? "punch-lever-down" : ""}`}>{punched ? "Clocked in 07:00 ✔" : confirmLabel ?? "Clock in & start shift ▶"}</button>
       </footer>
+      <Dialog open={showLocked} onOpenChange={setShowLocked}>
+        <DialogContent className="custom-locked-dialog w-[calc(100%-32px)] max-w-[400px]">
+          <DialogTitle className="sr-only">Gear locked</DialogTitle>
+          <DialogDescription className="custom-locked-message font-display text-lg font-black">this gear is locked - earn or buy wages to get it!</DialogDescription>
+          <DialogClose className="ds-btn px-4 py-2 font-display font-black uppercase">Got it</DialogClose>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
